@@ -1,0 +1,115 @@
+.sample-chart {
+  cursor: crosshair;
+  border-radius: 3px;
+}
+.sample-chart[data-replay="true"] {
+  cursor: pointer;
+}
+.sample-chart:focus-visible {
+  outline: 1px solid var(--mint);
+  outline-offset: 3px;
+}
+.sample-chart .spark {
+  overflow: visible;
+}
+.sample-time {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--mint);
+}
+dialog:has(.run-report) {
+  width: min(605px, 94vw);
+}
+.comparison-note {
+  padding: 12px 15px;
+  border: 1px solid #314253;
+  border-radius: 9px;
+  background: #192333;
+  line-height: 1.6;
+}
+.comparison-note b {
+  color: var(--mint);
+}
+.run-report table {
+  font-variant-numeric: tabular-nums;
+}
+.run-report .changed {
+  color: #9fc7ff;
+  font-weight: 600;
+}
+.node-report h4 {
+  margin: 20px 0 6px;
+}
+.node-report p {
+  margin: 5px 0 9px;
+}
+.node-report table {
+  margin-top: 0;
+  table-layout: fixed;
+}
+.node-report th:first-child {
+  width: 34%;
+}
+.node-report .loss {
+  color: #ff947e;
+  font-weight: 600;
+}
+.node-report small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 4px;
+}
+.run-report .definitions {
+  font-size: 12px;
+  margin-bottom: 0;
+}
+@media (max-width: 500px) {
+  .node-report table {
+    font-size: 10px;
+  }
+  .node-report th:first-child {
+    width: 31%;
+  }
+  .node-report small {
+    font-size: 9px;
+  }
+  .sample-time {
+    font-size: 10px;
+  }
+}
+@media print {
+  .run-report table {
+    font-size: 10px;
+    margin: 5px 0 9px;
+  }
+  .run-report td,
+  .run-report th {
+    padding: 3px 5px;
+  }
+  .run-report small {
+    margin: 0;
+  }
+  .run-report .node-report td:first-child small {
+    display: inline;
+    margin-left: 8px;
+  }
+  .run-report .node-report h4 {
+    margin-top: 9px;
+  }
+  .run-report p,
+  .run-report .definitions {
+    margin: 5px 0;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .comparison-note {
+    padding: 6px 10px;
+    background: none;
+    font-size: 11px;
+  }
+  .node-report,
+  .comparison-note {
+    break-inside: avoid;
+  }
+}

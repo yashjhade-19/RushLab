@@ -1,0 +1,94 @@
+@media (min-width: 951px) {
+  .settings {
+    contain: size;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #404c5b transparent;
+  }
+}
+.settings.component-inspector h3 {
+  margin-bottom: 15px;
+}
+.settings.component-inspector p {
+  line-height: 1.5;
+  margin: 10px 0 17px;
+  font-size: 12px;
+}
+.settings.component-inspector input:not([type="range"], [type="checkbox"]) {
+  margin: 7px 0 15px;
+}
+.component-inspector select {
+  display: block;
+  width: 100%;
+  font: inherit;
+  background: #191f28;
+  border: 1px solid #333d4a;
+  border-radius: 6px;
+  color: #edf1f5;
+  padding: 9px 6px;
+  margin-top: 7px;
+}
+.component-inspector :is(input, select):focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 1px;
+}
+.component-inspector .remove {
+  margin-top: 5px;
+  font-size: 12px;
+}
+.failure-plan {
+  border-block: 1px solid var(--line);
+  padding-top: 15px;
+  margin-bottom: 8px;
+}
+.failure-plan .row {
+  cursor: pointer;
+}
+.failure-plan input[role="switch"] {
+  appearance: none;
+  border-radius: 15px;
+  background: #39424f;
+  width: 34px;
+  height: 20px;
+  padding: 3px;
+  cursor: pointer;
+  margin: 0;
+}
+.failure-plan input[role="switch"]::before {
+  content: "";
+  display: block;
+  background: #f2f5fa;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+.failure-plan input[role="switch"]:checked {
+  background: #ff947b;
+}
+.failure-plan input[role="switch"]:checked::before {
+  transform: translateX(14px);
+  background: #3a1810;
+}
+.failure-times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 13px 0;
+}
+.failure-times label {
+  font-size: 12px;
+}
+.failure-timeline {
+  border-radius: 4px;
+  background: #39a289;
+  overflow: hidden;
+}
+.failure-timeline div {
+  background: #ff947b;
+  height: 5px;
+}
+@media (forced-colors: active) {
+  .failure-plan input[role="switch"] {
+    appearance: auto;
+  }
+}

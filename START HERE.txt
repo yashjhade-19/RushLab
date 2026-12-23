@@ -1,0 +1,17 @@
+RushLab 2.0
+===========
+
+1. Extract the ZIP.
+2. Open RushLab.html with a desktop browser such as Chrome, Edge or Firefox.
+3. Click Database in the Flash sale diagram.
+4. Change Capacity from 800 to 1200. Click Run simulation, then Compare.
+5. Try the Challenges button to practise three more experiments.
+
+For the college demo, see docs/RushLab-report.pdf, docs/RushLab-viva.pdf
+and docs/Viva.md. Use the sample comparison PDF as a backup.
+
+No login, subscription, Java, database or cloud connection is required.
+If your computer blocks local HTML, README.md explains two ways to serve
+the app on your own computer. All traffic is simulated.
+
+Source code is in src/. Tests and build instructions are in README.md.

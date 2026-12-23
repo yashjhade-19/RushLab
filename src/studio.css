@@ -1,0 +1,193 @@
+.project span {
+  max-width: 215px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.mission {
+  bottom: 16px;
+  right: 17px;
+  height: 36px;
+  color: #efc986;
+  font-size: 12px;
+}
+.replay {
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 36px;
+  gap: 5px;
+  padding: 3px 4px;
+  font-size: 12px;
+  max-width: 42%;
+}
+.replay button {
+  height: 27px;
+  width: 30px;
+}
+.replay span {
+  min-width: 24px;
+  text-align: center;
+}
+.replay input[type="range"] {
+  min-width: 34px;
+  width: clamp(80px, 11vw, 215px);
+  margin: 0;
+  background: #445064;
+}
+.replay button:first-child {
+  color: var(--mint);
+}
+.worklist {
+  max-height: 32vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.worklist .choice {
+  margin-top: 0;
+  font-size: 13px;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+.choice small {
+  white-space: nowrap;
+  color: #9cabbf;
+}
+.current.choice {
+  border-color: #32705e;
+  color: var(--mint);
+}
+.projectActions {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.projectActions button,
+.labgrid button {
+  font-size: 12px;
+  background: #202936;
+  border: 1px solid #354254;
+}
+.labgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.labgrid button {
+  justify-content: start;
+  padding: 12px;
+  font-size: 13px;
+}
+.labgrid .active {
+  background: #133531;
+  border-color: #388077;
+}
+.criterion {
+  margin: 7px 0;
+  font-size: 12px;
+}
+.criterion svg {
+  width: 15px;
+}
+.lesson h3 {
+  margin-bottom: 14px;
+}
+@media (min-width: 951px) {
+  .library {
+    padding-top: 18px;
+    padding-bottom: 10px;
+  }
+  .library hr {
+    margin: 17px 0;
+  }
+  .library .palette {
+    gap: 8px;
+  }
+  .library .palette button {
+    min-height: 44px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .library p {
+    margin-bottom: 13px;
+  }
+  .library .learning button {
+    padding: 9px 1px;
+  }
+}
+@media (min-width: 951px) and (max-height: 820px) {
+  .library hr {
+    margin: 11px 0;
+  }
+  .library .palette button {
+    min-height: 37px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .library .palette {
+    gap: 6px;
+  }
+  .library .learning button {
+    padding: 7px 1px;
+  }
+}
+@media (min-width: 951px) and (max-width: 1200px), (max-width: 640px) {
+  .mission {
+    top: 16px;
+    right: 8px;
+    bottom: auto;
+    font-size: 11px;
+    padding: 5px;
+    gap: 4px;
+  }
+  .replay {
+    left: auto;
+    right: 10px;
+    transform: none;
+    max-width: 55%;
+  }
+}
+@media (max-width: 500px), (min-width: 951px) and (max-width: 1050px) {
+  .mission {
+    display: none;
+  }
+  .zoom {
+    bottom: 9px;
+    left: 6px;
+    gap: 1px;
+  }
+  .replay {
+    bottom: 9px;
+    right: 6px;
+    gap: 2px;
+  }
+  .replay input[type="range"] {
+    width: 54px;
+  }
+  .labgrid button {
+    font-size: 11px;
+    padding: 8px;
+  }
+}
+@media (max-width: 950px) {
+  .learning {
+    gap: 12px;
+  }
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .palette button {
+    min-width: 0;
+    padding: 4px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .palette span {
+    width: 20px;
+    height: 22px;
+  }
+  .palette span svg {
+    width: 15px;
+  }
+}
