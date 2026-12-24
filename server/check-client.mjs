@@ -36,7 +36,7 @@ try {
     if (principal) headers["oai-authenticated-user-id"] = principal;
     if (body) headers["content-length"] = String(Buffer.byteLength(body));
     const response = await worker.fetch(
-      new Request(r.url(), { headers, method: r.method, body }),
+      new Request(r.url(), { headers, method: r.method(), body }),
       { DB },
     );
     await route.fulfill({
