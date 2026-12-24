@@ -77,9 +77,10 @@ The release command writes dist/index.html and refreshes RushLab.html. Keep the 
 ```sh
 npx playwright install chromium
 npm run smoke
+node offline.mjs
 ```
 
-CHROMIUM_PATH can point to an existing Chromium installation. TEST_URL can point to the local server under test. The default is http://localhost:4173.
+The last check runs the standalone HTML from disk with network access disabled. CHROMIUM_PATH can point to an existing Chromium installation. TEST_URL can point to the local server under test. The default is http://localhost:4173.
 
 ## Docker and deployment
 
