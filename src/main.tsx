@@ -26,10 +26,17 @@ import { simulate, validate, type Config, type Block } from "./engine";
 import { initial, templates, classes, block, num } from "./model";
 import "./style.css";
 
-import { Projects, load } from "./Projects";
+import { Projects, load, workspaceKey } from "./Projects";
 import { Guide, Challenges, Experiment, PolicyLab } from "./Learn";
 import { tasks, grade } from "./labs";
 import "./studio.css";
+import {Side,Welcome,Profiles,fromHash,readLocal,keep} from './Shell'
+import {Planner} from './Planner'
+import {RushBot} from './RushBot'
+import {Share,SharedCopy,remember,HistoryList} from './Share'
+import {Countdown,Academy,Interview,submit,briefs,Brief,type Session} from './Academy'
+import {UserRound} from 'lucide-react'
+import "./v3.css";
 function start(c: Config): Run {
   return { c, frames: validate(c) ? [] : simulate(c) };
 }
@@ -81,15 +88,20 @@ function Modal({
     </dialog>
   );
 }
-function App() {
-  const [w, setW] = useState(load),
+function App({profile,choose}:{profile:string;choose:(s:string)=>void}) {
+  const [page,view]=useState(fromHash)
+  const [incoming,receive]=useState(location.hash)
+  const [filter,search]=useState('')
+  const [session,exam]=useState<Session>()
+  const [score,mark]=useState<ReturnType<typeof submit>>()
+  const [w, setW] = useState(()=>load(profile)),
     { name, projects } = w,
     c = projects[name];
   const [saved, save] = useState(true);
   const [history, H] = useState<Config[]>([]),
     [future, F] = useState<Config[]>([]);
   const [sel, pick] = useState(""),
-    [modal, open] = useState(""),
+    [modal, open] = useState(incoming.startsWith("#design=")?"Shared design":""),
     [key, rekey] = useState(0);
   const [run, R] = useState(() => start(c)),
     [prev, P] = useState<Run>(),
@@ -97,6 +109,44 @@ function App() {
   const [paused, pause] = useState(false),
     [speed, speedTo] = useState(5);
   const running = step > 0;
+  function go(p:string){
+    view(p)
+    if(p!=='Studio')exam(undefined)
+    if(location.hash!=='#'+p)location.hash=p
+    open('')
+    window.scrollTo(0,0)
+  }
+  function close(){
+    open('')
+    if(location.hash.startsWith('#design='))go(page)
+  }
+  useEffect(()=>{
+    function follow(){
+      if(location.hash.startsWith('#design=')){receive(location.hash);open("Shared design");return}
+      view(fromHash())
+      if(fromHash()!=='Studio')exam(undefined)
+      window.scrollTo(0,0)
+    }
+    window.addEventListener('hashchange',follow)
+    return ()=>window.removeEventListener('hashchange',follow)
+  },[])
+  function create(title:string,config:Config){
+    const titleBase=title.slice(0,36)
+    let next=titleBase, i=2
+    while(next in projects)next=titleBase+' '+i++
+    switchTo(next,config)
+    return next
+  }
+  function finish(){
+    if(!session||session.name!==name)return
+    mark(submit(profile,session.index,c))
+    exam(undefined)
+    S(0)
+    go('Interview')
+  }
+  function compare(other:Config,next:Config){
+    P(start(other));R(start(next));S(0);open('Compare runs')
+  }
   function seek(i: number) {
     S(i);
     pause(true);
@@ -108,20 +158,20 @@ function App() {
   const n = c.nodes.find((n) => n.id === sel);
   useEffect(() => {
     try {
-      localStorage.setItem("rushlab.v2", JSON.stringify(w));
+      localStorage.setItem(workspaceKey(profile), JSON.stringify(w));
       save(true);
     } catch {
       save(false);
     }
-  }, [w]);
+  }, [w,profile]);
   useEffect(() => {
-    if (!running || paused || modal) return;
+    if (!running || paused || modal || page!=="Studio") return;
     const t = setInterval(
       () => S((s) => (s >= run.frames.length ? 0 : s + 1)),
       1000 / speed,
     );
     return () => clearInterval(t);
-  }, [running, run, paused, speed, modal]);
+  }, [running, run, paused, speed, modal,page]);
   function set(next: Config) {
     S(0);
     setW({ name, projects: { ...projects, [name]: next } });
@@ -132,6 +182,9 @@ function App() {
     set(next);
   }
   function switchTo(next: string, config = projects[next], remove?: string) {
+    go("Studio")
+    search("")
+    if(next!==name)exam(undefined)
     if (next === name && config === c) {
       open("");
       return;
@@ -170,7 +223,9 @@ function App() {
       return;
     }
     if (run.frames.length) P(run);
-    R(start(c));
+    const next=start(c)
+    R(next);
+    if(!remember(profile,name,c,next.frames.at(-1)!))save(false)
     pause(false);
     S(1);
     pick("");
@@ -180,10 +235,15 @@ function App() {
   const passed =
     task && last && !running && !dirty && grade(task, c, last).passed;
   const now = visible.frames.at(-1);
+  const nav={go,open,profile,page}
+  const studio=page==="Studio"
   return (
     <>
+      <div className="shell">
+      <Side {...nav}/>
+      <div className={studio?'studio':'dashboard'}>
       <header>
-        <div className="brand">
+        <button className="brand" onClick={()=>go("Home")} aria-label="RushLab home">
           <svg viewBox="0 0 38 32">
             <path
               fill="currentColor"
@@ -191,8 +251,8 @@ function App() {
             />
           </svg>
           RushLab
-        </div>
-        <i />
+        </button>
+        {studio?<><i />
         <button className="project" onClick={() => open("Workspaces")}>
           <Folder />
           <span>{name}</span>
@@ -220,16 +280,22 @@ function App() {
           )}
           {running ? "Finish run" : "Run simulation"}
         </button>
+      </>:<>
+        <div className="space"/>
+        {page!=="Home"&&<button className="project" onClick={()=>open("Workspaces")}><Folder/><span>{name}</span><ChevronDown/></button>}
+        <button onClick={()=>open("Profiles")} className="profile"><UserRound/>{profile}</button>
+      </>}
       </header>
-      <main>
+      {studio?<><main>
         <aside className="library">
           <h3>
             <Boxes />
             Components
           </h3>
           <p>Drag onto the canvas</p>
+          <input type="search" aria-label="Find components" value={filter} placeholder="Find components" onChange={e=>search(e.target.value)}/>
           <div className="palette">
-            {classes.map((kind) => {
+            {classes.filter(k=>meta[k].title.toLowerCase().includes(filter.trim().toLowerCase())).map((kind) => {
               const { icon: Icon, title, color } = meta[kind];
               return (
                 <button
@@ -359,8 +425,26 @@ function App() {
         open={open}
         compare={!!prev}
       />
+      </>:<div key={page} className="page">
+      {["Home","Projects"].includes(page)&&<Welcome {...nav} {...w} create={create} visit={switchTo}/>}
+      {["Planner","Costs","Generate"].includes(page)&&<Planner {...nav} name={name} c={c} create={create}/>}
+      {page==="Learn"&&<Academy create={create} open={open}/>}
+      {page==="Interview"&&<Interview profile={profile} score={score} begin={index=>{
+        const brief=briefs[index]
+        const next=create('Interview · '+brief.title,templates[brief.base])
+        exam({name:next,index,end:Date.now()+300000})
+      }}/>}
+      </div>}
+      </div></div>
+      {session&&<Countdown session={session} finish={finish} show={()=>open("Interview brief")}/>}
+      <RushBot name={name} c={c} n={studio?n:undefined} go={go} create={create} share={()=>open("Share design")} apply={next=>{go("Studio");change(next);compare(c,next)}}/>
       {modal && (
-        <Modal title={modal} close={() => open("")}>
+        <Modal title={modal} close={close}>
+          {modal==="Interview brief"&&session&&<Brief index={session.index}/>}
+          {modal==="Profiles"&&<Profiles profile={profile} choose={p=>{close();choose(p)}}/>}
+          {modal==="Shared design"&&<SharedCopy hash={incoming} create={create} close={close}/>}
+          {modal==="Run history"&&<HistoryList profile={profile} c={c} create={create} compare={other=>compare(other,c)}/>}
+          {modal==="Share design"&&<Share c={c} name={name} report={()=>{S(0);R(start(c));open("Run details")}}/>}
           {modal === "Workspaces" && (
             <Projects
               w={w}
@@ -418,4 +502,8 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+function Root(){
+ const [profile,pick]=useState(()=>readLocal('rushlab.profile','Guest'))
+ return <App key={profile} profile={profile} choose={p=>{keep('rushlab.profile',p);pick(p)}}/>
+}
+createRoot(document.getElementById("root")!).render(<Root />);

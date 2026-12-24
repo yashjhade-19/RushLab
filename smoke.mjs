@@ -15,6 +15,7 @@ try {
   const btn = (s) => page.getByTitle(s, { exact: true }).first().click();
   const includes = async (s) =>
     assert.ok((await page.locator("body").innerText()).includes(s), s);
+  await click("Open studio");
   await includes("4.20");
   await click("Browse vs buy");
   await includes("1,020");

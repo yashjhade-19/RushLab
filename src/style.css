@@ -21,7 +21,7 @@
 * {
   box-sizing: border-box;
 }
-#root {
+.studio {
   min-height: 100dvh;
   display: grid;
   grid-template-rows: 66px minmax(518px, 1fr) auto;
@@ -600,7 +600,7 @@ summary {
   border-color: #303947;
 }
 @media (max-height: 820px) and (min-width: 951px) {
-  #root {
+  .studio {
     grid-template-rows: 58px minmax(460px, 1fr) auto;
   }
   aside {
@@ -648,7 +648,7 @@ summary {
   }
 }
 @media (max-width: 950px) {
-  #root {
+  .studio {
     display: block;
   }
   header {

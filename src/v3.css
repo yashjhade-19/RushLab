@@ -1,0 +1,136 @@
+button.brand {padding:0;color:#f1f5f9}
+.brand svg {height:auto}
+.shell {display:grid;min-height:100dvh;grid-template-columns:78px minmax(0,1fr)}
+.rail {background:#0c1017;display:flex;flex-direction:column;gap:4px;align-self:start;height:100dvh;padding:12px 6px;position:sticky;top:0;overflow:auto;scrollbar-width:thin;border-right:1px solid var(--line);z-index:5}
+.rail button {color:#92a1b6;font-size:10px;flex-direction:column;padding:10px 3px;gap:6px;flex:none}
+.rail button svg {height:19px;width:19px}
+.rail button[aria-current],.tabs button[aria-pressed=true] {background:#15352f;color:var(--mint)}
+.rail button:last-child {margin-top:auto}
+.dashboard {min-width:0;background:radial-gradient(ellipse 55% 440px at 78% 15%,#16352f50,transparent)}
+.dashboard header {min-height:66px;padding-inline:4%}
+.profile,.bordered {border:1px solid #343f4d;background:#1a202a;color:#e3ecf9;padding:10px 14px;overflow-wrap:anywhere}
+.profile {max-width:230px}
+.profile svg {color:var(--mint)}
+.page {width:min(89%,1190px);margin:0 auto;padding:54px 0 90px;overflow-wrap:anywhere}
+.page h1 {font-size:clamp(32px,3.7vw,52px);line-height:1.07;margin:0;letter-spacing:-.06em;font-weight:680}
+.page>p {font-size:15px;max-width:740px;margin:14px 0 30px}
+.hero {display:grid;grid-template-columns:1fr 1.04fr;align-items:center;gap:32px;margin:3vh 0 58px}
+.hero h1 {font-size:clamp(40px,5.2vw,74px);line-height:1.04;letter-spacing:-.065em;margin:20px 0}
+.hero h1 em {font-style:normal;color:var(--mint)}
+.hero p {font-size:clamp(15px,1.2vw,17px);max-width:460px;margin-bottom:28px;text-wrap:pretty}
+.hero p.note {font-size:12px;color:#92a2b7;margin:15px 0 0}
+.micro {color:var(--mint);font:500 11px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.11em}
+.heroDemo {background:radial-gradient(circle,#2c404c 1px,transparent 1px) center/19px 19px,linear-gradient(145deg,#17242c,#111821);border-radius:20px;border:1px solid #34434d;box-shadow:0 18px 48px #04090e50;overflow:hidden;padding:21px}
+.heroDemo .row {color:#98b0ba}
+.pulse {height:7px;width:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px #47e8b9}
+.heroGraph {width:100%;display:block;margin:6px 0 20px}
+.flow {animation:drift 2s linear infinite}
+@keyframes drift {to {stroke-dashoffset:-106}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+.tabs,.previewStats {display:flex;align-items:center;gap:5px}
+.tabs {background:#0c1219;padding:4px;border-radius:10px}
+.tabs button,.previewStats div {flex:1;white-space:nowrap;text-align:center}
+.tabs button {font-size:12px;padding:9px 4px}
+.previewStats {margin-bottom:20px}
+.previewStats strong {font:500 clamp(16px,1.55vw,22px) 'IBM Plex Mono',monospace}
+.previewStats div+div {border-left:1px solid #314047}
+.page small {display:block;font-size:12px;margin-top:6px;color:#a6b4c8;font-weight:400;line-height:1.55}
+.two,.quick,.projectsList,.gallery {display:grid;gap:15px;grid-template-columns:repeat(2,minmax(0,1fr));margin:24px 0;align-items:start}
+.quick,.gallery {grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.card,.gallery>button,.quick button {background:#171d27;border:1px solid #2a3441;border-radius:13px;text-align:left;padding:clamp(16px,1.65vw,26px);min-width:0}
+.card {margin:18px 0;overflow-wrap:anywhere}
+.two .card,.gallery .card,.projectsList .choice {margin:0}
+.quick button {align-items:flex-start;gap:15px}
+.quick button svg:first-child {color:var(--mint);width:22px;height:22px}
+.quick button svg:last-child,.gallery button svg {color:#7b8ca0;margin-left:auto}
+.gallery>button {display:block}
+.gallery b,.quick b {color:#e5edf7;font-size:15px;letter-spacing:-.025em;font-weight:600}
+.gallery b {display:block;margin-top:19px;font-size:17px}
+.sectionTitle {display:flex;align-items:center;margin:50px 0 10px;justify-content:space-between}
+.sectionTitle h2 {font-size:23px;margin:0}
+.card h2 {margin-top:13px}
+.card p {font-size:14px}
+.card label {display:block;font-size:13px;color:#c3cfdd;margin-top:14px}
+.card select,textarea,input[type=search] {font:inherit;display:block;background:#11171f;color:#e8f0ff;border-radius:7px;border:1px solid #323d4d;width:100%;padding:10px;min-width:0}
+.actions {flex-wrap:wrap}
+.actions input {max-width:320px}
+.actions button {min-height:42px}
+.hero .actions button {padding:13px 19px;font-size:14px}
+.card select,textarea {margin:8px 0 18px}
+textarea {resize:vertical;min-height:86px}
+.page .figure {font-size:clamp(24px,3vw,42px);color:#fff;letter-spacing:-.055em;display:block}
+.genrow {padding:6px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
+.genrow svg {width:35px;height:35px}
+input[type=number].price {width:80px;margin:0 0 0 auto}
+progress {accent-color:var(--mint);width:100%}
+.advanced {border-top:1px solid var(--line);margin-top:16px;padding:16px 0}
+.advanced input[type=checkbox] {accent-color:var(--mint)}
+.library input {margin-bottom:10px}
+.exportPreview {margin:18px 0}
+.exportPreview svg:first-child {max-width:100%;height:auto}
+.inside .row input[type=text],.bot input[type=text] {margin:0;min-width:0}
+.inside .row button {white-space:nowrap}
+.botLaunch,.bot,.timed {position:fixed;z-index:15;bottom:20px;right:20px;border:1px solid #344453;box-shadow:0 8px 40px #0007}
+button.botLaunch {border-radius:50%;width:48px;height:48px;color:#072820;background:var(--mint);border:2px solid #19443a}
+.botLaunch svg {width:25px;height:25px}
+button.botLaunch:hover:not(:disabled) {background:#88ffda;color:#10332b}
+.bot {background:#121922;border-radius:17px;width:min(372px,calc(100vw - 32px));max-height:calc(100dvh - 48px);display:flex;flex-direction:column}
+.botTitle,.bot form {padding:12px 15px;border-bottom:1px solid var(--line)}
+.botTitle>svg {color:var(--mint)}
+.botTitle small,.context {color:#93a5b9}
+.conversation {overflow:auto;min-height:60px;max-height:44dvh;padding:6px 15px;overflow-wrap:anywhere}
+.bubble {padding:11px 13px;border-radius:12px;background:#1d2734;margin:10px 12px 10px 0;line-height:1.56}
+.bubble.mine {margin:10px 0 10px 46px;background:#153831}
+.bubble button {padding:7px;color:var(--mint)}
+.context {padding:10px 15px 3px;overflow-wrap:anywhere}
+.prompts {display:flex;flex-wrap:wrap;gap:5px;padding:7px 15px}
+.prompts button {font-size:11px;color:var(--mint);border:1px solid #2e504d;border-radius:12px}
+.bot form {border:0}
+.timed {left:50%;transform:translateX(-50%);right:auto;white-space:nowrap;background:#1a2532;border-radius:12px;padding:6px 12px}
+.timed svg {color:var(--mint)}
+@media(min-width:951px){
+ .library {contain:size;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#404c5b transparent}
+ .palette button {text-align:left}
+ .studio>header {gap:12px}
+ .studio .settings {contain:size;overflow-y:auto}
+ .studio footer {padding-right:78px}
+}
+@media(min-width:951px) and (max-width:1200px){
+ .studio header .saved,.results .mono,.studio header i {display:none}
+ .studio .results {gap:6px}
+ .studio .results button {padding:5px}
+ .studio main {grid-template-columns:184px minmax(0,1fr) 222px}
+ .rail {padding-inline:4px}
+ .shell {grid-template-columns:68px minmax(0,1fr)}
+ .page {width:93%}
+ .quick button {gap:9px}
+}
+@media(max-width:950px){
+ .shell {display:block}
+ .rail {flex-direction:row;height:auto;width:100%;overflow:auto;border-bottom:1px solid var(--line);padding:5px 8px;position:relative}
+ .rail button {min-width:60px;gap:4px;padding:6px}
+ .rail button svg {width:16px;height:16px}
+ .page {padding:32px 0 76px;width:92%}
+ .hero {grid-template-columns:1fr;gap:28px;margin:12px 0 32px}
+ .hero h1 {font-size:clamp(42px,8vw,62px)}
+ .heroDemo {max-width:580px;width:100%;justify-self:center}
+ .quick,.gallery {grid-template-columns:1fr 1fr}
+ .palette {max-height:167px;overflow:auto;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+ .studio footer {padding-bottom:78px}
+}
+@media(max-width:680px){
+ .two,.quick,.gallery,.projectsList {grid-template-columns:minmax(0,1fr)}
+ .hero .actions button {font-size:12px;padding:10px}
+ .heroDemo {padding:13px}
+ .tabs button {font-size:10px}
+ .page .card {padding:14px}
+ .card table {font-size:11px}
+ .botLaunch,.bot {right:12px;bottom:12px}
+ .timed {bottom:66px;font-size:12px;gap:3px}
+ .timed button {padding:8px}
+ .dashboard header .profile {max-width:45%}
+ .studio .brand {font-size:16px;gap:3px}
+ .studio header {gap:4px}
+ .studio .primary {padding:9px}
+ .gallery {margin:15px 0}
+}

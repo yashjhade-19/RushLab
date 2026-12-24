@@ -12,10 +12,11 @@ import {
 import { templates } from "./model";
 import { validate, type Config } from "./engine";
 export type Workspace = { name: string; projects: Record<string, Config> };
-export function load(): Workspace {
+export const workspaceKey=(profile:string)=>profile==='Guest'?'rushlab.v2':'rushlab.v3.'+profile
+export function load(profile='Guest'): Workspace {
   try {
-    const data = JSON.parse(localStorage.getItem("rushlab.v2") || "null");
-    if (data?.projects?.[data.name]?.nodes) return data;
+    const data = JSON.parse(localStorage.getItem(workspaceKey(profile)) || "null");
+    if (data?.projects?.[data.name]?.nodes) return {name:data.name,projects:{...templates,...data.projects}};
   } catch {}
   return { name: "Flash sale", projects: templates };
 }
@@ -49,7 +50,7 @@ export function readDesign(text: string): Config {
   if (problem) throw Error(problem);
   return c;
 }
-function exportConfig(c: Config) {
+export function exportConfig(c: Config) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([JSON.stringify({ c }, null, 2)], { type: "application/json" }),
