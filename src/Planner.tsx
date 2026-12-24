@@ -9,8 +9,8 @@ function NumberBox({title,value,set,max,min=1}:{title:string;value:number;set:(v
 }
 function Generator({create}:Props){
  const [idea,describe]=useState(''),[kind,choose]=useState<Recipe>('shop'),[layout,arrange]=useState('pair'),[rate,set]=useState(1200),[pattern,traffic]=useState<Config['pattern']>('spike')
- const c=generate(kind,layout,Math.max(1,rate),pattern)
- const result=simulate(c).at(-1)!
+ const c=useMemo(()=>generate(kind,layout,Math.max(1,rate),pattern),[kind,layout,rate,pattern])
+ const result=useMemo(()=>simulate(c).at(-1)!,[c])
  function select(value:Recipe){choose(value);if(value==='chat'&&layout==='elastic')arrange('pair')}
  return <><h1>Architecture generator</h1><p>Describe the app you have in mind or select a pattern. Generation uses six local design rules. Review the proposed settings before you start.</p>
  <div className="two">

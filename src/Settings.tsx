@@ -120,8 +120,7 @@ function Outage({
         </>
       ) : (
         <p>
-          Take this server offline temporarily to see whether the remaining
-          servers can handle the traffic.
+          Schedule downtime for this component and compare the result with a healthy run.
         </p>
       )}
     </div>

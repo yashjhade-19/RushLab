@@ -1,7 +1,7 @@
 {
   "name": "rushlab",
-  "version": "2.0.0",
-  "description": "Interactive system design simulator for queues, load balancing and outages",
+  "version": "3.0.0",
+  "description": "Interactive architecture simulator with capacity planning, failure drills and interview practice",
   "scripts": {
     "test": "vitest run",
     "dev": "vite",

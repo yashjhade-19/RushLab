@@ -47,7 +47,7 @@ export function RushBot({name,n,c,apply,create,go,share}:Props){
  function act(m:Message){
   if(m.action==='tour'){
    create('Guided flash sale',templates['Flash sale'])
-   write(ms=>[...ms,{text:"1. Run the simulation and check Rejected. 2. Select Database and change capacity to 1,200 req/s. 3. Run again and click Compare. Can you explain why the graph changed?"}])
+   write(ms=>[...ms,{text:"1. Run the simulation and check Rejected. 2. After the run, select Database and change capacity to 1,200 req/s. 3. Run again and click Compare. Can you explain why the graph changed?"}])
    return
   }
   if(m.action==='compare'&&m.next){

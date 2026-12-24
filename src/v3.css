@@ -67,7 +67,7 @@ progress {accent-color:var(--mint);width:100%}
 .advanced input[type=checkbox] {accent-color:var(--mint)}
 .library input {margin-bottom:10px}
 .exportPreview {margin:18px 0}
-.exportPreview svg:first-child {max-width:100%;height:auto}
+.exportPreview > svg {max-width:100%;height:auto}
 .inside .row input[type=text],.bot input[type=text] {margin:0;min-width:0}
 .inside .row button {white-space:nowrap}
 .botLaunch,.bot,.timed {position:fixed;z-index:15;bottom:20px;right:20px;border:1px solid #344453;box-shadow:0 8px 40px #0007}

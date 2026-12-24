@@ -2,7 +2,7 @@ import {useState,useRef} from 'react'
 import {Clipboard,Download} from 'lucide-react'
 import {readDesign,exportConfig} from './Projects'
 import {Art} from './art'
-import {validate,simulate,type Config} from './engine'
+import {validate,type Config} from './engine'
 import {num} from './model'
 import {keep,readLocal} from './Shell'
 

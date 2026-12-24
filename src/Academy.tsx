@@ -37,7 +37,7 @@ export function Academy({create,open}:{create:(name:string,c:Config)=>void;open:
 export const briefs=[
  {title:"Protect checkout",base:"Flash sale",rate:2400,p95:65,goal:"Keep a cache and a database. Handle a spike without losing orders.",kinds:["cache","db"],budget:13500},
  {title:"Split the feed",base:"Read replicas",rate:2000,p95:55,goal:"Keep a primary and a read replica. Increase service capacity to sustain the feed.",kinds:["replica","db"],budget:5000},
- {title:"Deliver media",base:"Media delivery",rate:4200,p95:60,goal:"Serve the steady workload through a CDN and object storage within the capacity limit.",kinds:["cdn","storage"],budget:7000}
+ {title:"Deliver media",base:"Media delivery",rate:4700,p95:60,goal:"Serve the steady workload through a CDN and object storage within the capacity limit.",kinds:["cdn","storage"],budget:7000}
 ]
 export type Session={index:number;name:string;end:number}
 type Score={title:string;date:string;points:number;checks:[boolean,string][];summary:string}

@@ -32,10 +32,12 @@ export function Profiles({profile,choose}:{profile:string;choose:(s:string)=>voi
 }
 
 const samples=['Flash sale','Auto scaling','Network lag']
-const demo=samples.map(name=>simulate(templates[name]).at(-1)!)
+const previewResults=new Map<string,ReturnType<typeof simulate>[number]>()
 function Diagram(){
  const [index,set]=useState(0)
- const c=templates[samples[index]],result=demo[index]
+ const title=samples[index],c=templates[title]
+ if(!previewResults.has(title))previewResults.set(title,simulate(c).at(-1)!)
+ const result=previewResults.get(title)!
  const px=(id:string)=>c.nodes.find(n=>n.id===id)!.x
  const py=(id:string)=>c.nodes.find(n=>n.id===id)!.y
  return <div className="heroDemo">
