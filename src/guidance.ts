@@ -257,8 +257,39 @@ export function guidance(
         (problem ? problem + " " : "") +
         "Click the empty canvas, set Requests / sec, pattern and duration, then Run simulation. Steady keeps the rate constant, Ramp builds up, and Spike tests a burst. The limit is 5,000 req/s for 60 seconds.",
     };
+  // Durations, thresholds and user counts cannot be interpreted as capacities.
+  if (
+    /\b(?:outage|downtime|offline|crash\w*|goes down|fails?|failure|packet loss|network fault)\b/.test(
+      s,
+    )
+  ) {
+    const fault = help.find(([re]) => re.test("outage"))!;
+    const extra = node?.outage
+      ? " " +
+        node.name +
+        " is scheduled offline from second " +
+        node.outage.start +
+        " to " +
+        node.outage.end +
+        "."
+      : "";
+    return { text: fault[1] + extra, ...setup };
+  }
+  if (/\d[\d,]*\s*(?:active |concurrent )?(?:users?|visitors?)\b/.test(s)) {
+    return {
+      text:
+        "A user count alone doesn’t specify a request rate. Estimate how many API calls each active user makes per minute, then divide the total by 60. " +
+        pages.Planner,
+      action: "Planner",
+      label: "Open planner",
+    };
+  }
   if (
     !problem &&
+    !/\b(?:seconds?|minutes?|ms|instances?|thresholds?|delay|buffer|budget|price|latency|p95)\b|\d\.\d|\d\s*(?:s|ms|k|m)\b/.test(
+      s,
+    ) &&
+    (!s.includes("%") || /hit rate|cache hits/.test(s)) &&
     /what if|try |increase|raise|change|double|reduce|set |instead|what about|handle|test (?:at|with)/.test(
       s,
     )
@@ -268,7 +299,11 @@ export function guidance(
         .replace(/,/g, "")
         .match(/\b(\d+)\b(?!\s*(?:to|from)\b)(?=[^0-9]*$)/)?.[1],
     );
-    if (value || s.includes("double")) {
+    const onlyName =
+      node &&
+      s.includes(node.name.toLowerCase()) &&
+      !/\d/.test(s.replace(node.name.toLowerCase(), ""));
+    if ((value && !onlyName) || s.includes("double")) {
       const traffic =
         /traffic|peak|incoming|load of|workload/.test(s) ||
         kind === "users" ||
@@ -284,7 +319,8 @@ export function guidance(
           text: "Which component should I change? Select it in Studio or name it, for example “What if Database handles 1,200 req/s?”",
         };
       const amount =
-        value || 2 * (hit ? c.hit : traffic ? c.rate : node!.capacity);
+        (onlyName ? 0 : value) ||
+        2 * (hit ? c.hit : traffic ? c.rate : node!.capacity);
       if (
         !Number.isSafeInteger(amount) ||
         amount > (hit ? 100 : traffic ? 5000 : 100000)

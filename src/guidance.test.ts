@@ -36,3 +36,15 @@ test("help is specific to the current page or action", () => {
   expect(answer("How do I add a Redis cache?", sale).text).toContain("Search");
   expect(answer("why do cats purr?", sale).text).toContain("don’t recognize");
 });
+
+test("RushBot distinguishes user counts and outage timing from component rates", () => {
+  expect(answer("Can I handle 3,000 users?", sale).action).toBe("Planner");
+  expect(
+    answer("What if my database goes down for 8 seconds?", sale).next,
+  ).toBeUndefined();
+  expect(
+    answer("What if I double API server 2?", sale).next?.nodes.find(
+      (x) => x.id === "b",
+    )?.capacity,
+  ).toBe(2900);
+});

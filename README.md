@@ -1,14 +1,22 @@
-# RushLab 3.0
+# RushLab 3.1
 
-[Open RushLab 3.0](https://yashjhade-19.github.io/RushLab/) · [Download the standalone app](https://github.com/yashjhade-19/RushLab/raw/refs/heads/main/RushLab.html) · [Simulation model](ENGINE.md) · [Architecture](docs/Architecture.md)
+[Open RushLab 3.1](https://yashjhade-19.github.io/RushLab/) · [Download the standalone app](https://github.com/yashjhade-19/RushLab/raw/refs/heads/main/RushLab.html) · [Simulation model](ENGINE.md) · [Architecture](docs/Architecture.md)
 
 RushLab is an interactive system design lab. Draw how requests travel through a web application, send virtual traffic through it, and compare what happens before and after one change.
 
 ![RushLab home with an interactive sample architecture](RushLab.png)
 
+## Sign in or explore as a guest
+
+[Open the account site](https://rushlab.friendlybroom128.chatgpt.site/) or choose **Log in** or **Register** on GitHub Pages. Select **Continue with ChatGPT**. The first time you sign in, choose a display name and create your RushLab workspace. Next time, signing in reopens the dashboard. The account menu under **Profile** includes the sync status and **Log out**. RushLab never handles passwords.
+
+- Signed-in projects, run history, practice scores and rate overrides sync to the account site. Wait for **Synced** before closing or switching devices. If you edit the same account in two tabs, the older copy cannot overwrite newer edits. Export your changes before refreshing a stale tab.
+- **Continue as guest** uses the current browser only. Existing local profiles remain available under **Profile** in guest mode. Anyone with that browser can open them. Guest data is never automatically transferred into an account.
+- **Move a project** by opening the original guest workspace, selecting **Share → JSON**, signing in, then choosing **Projects → Manage or import → Import**. Each origin has separate browser storage, so export on the same site or file where you created the design.
+
 ## Take a guided tour
 
-1. [Open the live simulator](https://yashjhade-19.github.io/RushLab/). Click the mint robot in the lower-right corner. Choose **How do I start?** and **Try a guided example**. This creates a separate Flash sale workspace.
+1. [Open the live simulator](https://yashjhade-19.github.io/RushLab/). Choose **Continue as guest** or sign in. Click the mint robot in the lower-right corner. Choose **How do I start?** and **Try a guided example**. This creates a separate Flash sale workspace.
 2. In RushBot, click **Analyze my design** and **Apply trial and compare**. The database capacity rises from 800 to 1,200 operations per second. Rejections fall from 1,650 to zero.
 3. Look at the traffic path. At the peak of 2,400 requests per second, 70% of requests are reads and 80% of reads hit the cache. About 44% of traffic still reaches storage, or 1,056 operations per second. That explains why the original database fell behind.
 4. Close the comparison and open [Planner](https://yashjhade-19.github.io/RushLab/#Planner). Try 10,000 active users making 12 requests per minute, with 20% growth and a peak multiplier of 1. Test the resulting 2,400 requests per second, then review the example rates under [Costs](https://yashjhade-19.github.io/RushLab/#Costs).
@@ -35,11 +43,11 @@ Estimate requests per second by multiplying active users by average API calls pe
 
 The [original project report](docs/RushLab-report.pdf) and [presentation](docs/RushLab-viva.pdf) cover the 2.0 simulator and its four challenge solutions. The 3.0 guide below covers the expanded project.
 
-## What you can do in 3.0
+## What you can do in 3.1
 
-- **Home and Projects** give you 14 runnable scenarios and a blank canvas. The gallery creates copies. Projects opens your edits. Select the profile icon to create a separate set of designs in the same browser. Profiles are visible to everyone on that device and have no password or cross-device sync.
+- **Home and Projects** give you 14 runnable scenarios and a blank canvas. The gallery creates copies. Projects opens your edits. Signed-in workspaces sync across devices. Guest profiles stay in the browser.
 - **Studio** includes 17 component types. Use the component search and select a node to edit it. A red indicator means the component is close to saturation. Try Auto scaling, Circuit breaker, Network lag and Read replicas to study recovery and routing.
-- **RushBot** is a local, rule-based guide. Ask how to start, what P95 means or where the bottleneck is. It simulates a possible change before offering to apply it. Changes can be undone.
+- **RushBot** is a local, rule-based guide. Drag the mint circle with a mouse or finger. With the launcher focused, arrow keys move it and Home resets it. Try “What should I do next?” on any section, “Why is my database red?” on Flash sale and then “What if I increase it to 1,200?”. It uses the page, selection and simulator to answer supported questions. It can miss unfamiliar wording. A trial changes the project only when you apply it.
 - **Generate** recognizes six common workloads from keywords. Try “a photo gallery with 1,500 requests per second”. Check the chosen pattern, select a service layout and open the proposed design in a new workspace.
 - **Planner** turns users, calls per minute, growth and burst size into peak demand. It tests bounded samples and tries capacity changes. The highest passing sample is an observed result. It cannot establish an exact maximum or guarantee production performance.
 - **Costs** multiplies editable hourly rates by average instance counts and monthly hours. Example prices are hypothetical USD rates. Update them to match any hardware changes. **Browse vs buy** is a separate experiment about read and write patterns.
@@ -96,6 +104,12 @@ The last check runs the standalone HTML from disk with network access disabled. 
 Run `docker compose up --build` in this directory. Open http://localhost:3000. Stop it with `docker compose down`. Docker serves the shipped RushLab.html via Nginx. Run `npm run release` first after editing source. If port 3000 is busy, change the host-side number in compose.yaml.
 
 The app can also run on any static host. Upload the contents of dist after a build. Two GitHub workflows are included. Verify runs on pushes and pull requests. To publish, set the GitHub Pages source to GitHub Actions. Run **Publish RushLab to GitHub Pages** manually on main or start a release commit message on main with `[deploy] ` including the space. The workflow checks the published file against the build and runs the browser tests on the public URL. No private data, credentials, or browser storage are included in the deployment. Public hosting can expose the source and examples.
+
+### Account hosting
+
+GitHub Pages and the standalone file run the guest app. Sign-in opens the dedicated RushLab site. Its Worker runs behind Sites authentication and reads the authenticated user ID supplied by that platform. Never expose this handler on a server that accepts visitor-supplied identity headers. The static site deploy workflow does not update the Worker.
+
+Run `npm run build:site` to generate the Worker at `dist/server/index.js` and the D1 migration in `dist/drizzle`. Package `drizzle/` at the root of the deployment archive alongside `.openai/hosting.json` and `dist/server/index.js`. The Sites manifest binds the database as `DB` and omits the static directory. Run `npm run test:accounts` after building with Chromium installed to exercise the client and Worker with simulated identities and a temporary SQLite database.
 
 ## Technical references
 
