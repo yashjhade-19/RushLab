@@ -1,5 +1,5 @@
 import {useState,useMemo} from 'react'
-import {generate,recipes,suggest,keys,type Recipe,estimate,forecast,benchmark} from './planning'
+import {generate,recipes,suggest,keys,type Recipe,sizeForTarget,estimate,forecast,benchmark} from './planning'
 import {simulate,validate,type Config} from './engine'
 import {Art} from './art'
 import {num} from './model'
@@ -30,20 +30,26 @@ function Capacity({c,name,create,go}:Props){
  const [users,u]=useState(10000),[rpm,r]=useState(12),[growth,g]=useState(20),[burst,b]=useState(1),[limit,l]=useState(100)
  const target=forecast(users,rpm,growth,burst)
  const [rows,record]=useState<ReturnType<typeof benchmark>>([]),[busy,wait]=useState(false)
+ const [plan,propose]=useState<ReturnType<typeof sizeForTarget>>()
  const best=rows.filter(x=>x.pass).at(-1)
  return <><h1>Capacity planner</h1><p>Estimate the workload for {name} and test how many requests the current design can handle. Hardware sizing still requires real measurements.</p>
- <div className="two"><section className="card" onChange={()=>record([])}>
+ <div className="two"><section className="card" onChange={()=>{record([]);propose(undefined)}}><fieldset disabled={busy}>
  <NumberBox value={users} title="Active users" set={u} max={10000000}/>
  <NumberBox value={rpm} title="Requests per user per minute" set={r} max={6000}/>
  <NumberBox value={growth} title="Expected growth (%)" set={g} min={0} max={1000}/>
  <NumberBox value={burst} title="Peak multiplier" set={b} max={100}/>
- <NumberBox value={limit} title="P95 target (ms)" set={l} max={60000}/>
+ <NumberBox value={limit} title="P95 target (ms)" set={l} max={60000}/></fieldset>
  </section><section className="card"><div className="micro">Projected peak</div><h2 className="figure">{num(target)} req/s</h2><p>{num(users*rpm/60)} requests per second × {1+growth/100} growth factor × {burst} peak factor.</p>
  <p>Pass criteria are zero losses, at least 99% complete, and P95 within {limit} ms. Trials use the current {c.pattern} pattern.</p>
  {target>5000&&<p role="alert">This exceeds the simulator limit. Testing up to 5,000 req/s only.</p>}
- <button className="primary" disabled={!target||!limit||busy} onClick={()=>{wait(true);setTimeout(()=>{record(benchmark(c,Math.min(5000,target),limit));wait(false)},40)}}>{busy?'Testing…':'Test capacity'}</button>
+ <button className="primary" disabled={!target||!limit||busy} onClick={()=>{wait(true);setTimeout(()=>{const rate=Math.min(5000,target);record(benchmark(c,rate,limit));propose(sizeForTarget(c,rate,limit));wait(false)},40)}}>{busy?'Testing…':'Test capacity'}</button>
  {!!rows.length&&<><p>{best?'Highest passing sample · '+num(best.rate)+' req/s':'No tested rate met all three targets.'}</p>
  <table><thead><tr><th>Req/s</th><th>Losses</th><th>P95 ms</th><th>Result</th></tr></thead><tbody>{rows.map(x=><tr key={x.rate}><td>{num(x.rate)}</td><td>{num(x.failed)}</td><td>{x.p95}</td><td style={{color:x.pass?'var(--mint)':'#fda288'}}>{x.pass?'Pass':'Fail'}</td></tr>)}</tbody></table>
+ {plan&&<div className="lesson"><h3>Capacity check at {num(plan.trial.rate)} req/s</h3>
+ {plan.changes.map(x=><p key={x.id}>{x.name} · {num(x.before)} → {num(x.after)} req/s per instance</p>)}
+ <p>{plan.pass?(plan.changes.length?'This trial passes.':'The current design passes.'):'No passing configuration found in the limited trials. Check failure windows, throttling and latency.'} {num(plan.end.failed)} losses · {plan.end.p95} ms P95.</p>
+ {!!plan.changes.length&&<><small>The trial increases one busy component by 50% at a time, up to five times. Revisit hourly prices after resizing.</small>
+ <button className="choice" onClick={()=>create(name+' trial',plan.trial)}>Open resized copy</button></>}</div>}
  <button className="choice" onClick={()=>create(name+' forecast',{...c,rate:Math.min(5000,target)})}>Inspect target in a copy</button>
  <button onClick={()=>go('Generate')}>Try another architecture</button></>}
  </section></div></>

@@ -134,3 +134,5 @@ button.botLaunch:hover:not(:disabled) {background:#88ffda;color:#10332b}
  .studio .primary {padding:9px}
  .gallery {margin:15px 0}
 }
+
+.card fieldset {padding:0;border:0;min-width:0;margin:0}

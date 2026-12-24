@@ -1,5 +1,5 @@
 import { expect,test } from "vitest"
-import { recipes, keys, generate, suggest, benchmark, forecast, estimate } from "./planning"
+import { recipes, keys, generate, suggest, benchmark, sizeForTarget, forecast, estimate } from "./planning"
 import { validate,simulate } from "./engine"
 import { templates } from "./model"
 for(const key of keys){
@@ -29,4 +29,13 @@ test("bill the mean number of simulated instances",()=>{
  const pool=bill.rows.find(r=>r.n.id==="step2")!
  expect(pool.copies).toBeGreaterThan(1)
  expect(pool.total).toBeCloseTo(200*pool.copies)
+})
+test("capacity trial removes flash sale losses and preserves the source",()=>{
+ const c=templates["Flash sale"]
+ const plan=sizeForTarget(c,2400,100)
+ expect(plan.pass).toBe(true)
+ expect(plan.end.failed).toBe(0)
+ expect(plan.trial.nodes.at(-1)!.capacity).toBe(1200)
+ expect(c.nodes.at(-1)!.capacity).toBe(800)
+ expect(sizeForTarget(templates["Network lag"],600,1000).pass).toBe(false)
 })

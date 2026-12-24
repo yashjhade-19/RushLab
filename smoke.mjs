@@ -161,7 +161,7 @@ try {
   await btn("Learn")
   await click("95% of completed requests finish within 80 ms")
   await click("Next question")
-  await includes("Question 2")
+  await includes("Which change helps a short burst")
   await btn("Interview")
   await click("Start interview")
   await edit("1200")

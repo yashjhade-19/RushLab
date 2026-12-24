@@ -76,3 +76,27 @@ export function estimate(c:Config,frames:Frame[],hours:number,rates:Record<strin
  })
  return {rows,total:rows.reduce((s,r)=>s+r.total,0)}
 }
+
+// A bounded what-if experiment. Each candidate undergoes a fresh simulation.
+export function sizeForTarget(c:Config,rate:number,p95:number){
+ let trial={...c,rate}
+ let frames=simulate(trial)
+ const meets=(f:Frame)=>f.failed===0&&f.completed>=f.sent*.99&&f.p95<=p95
+ for(let i=0;i<5;i++){
+  const end=frames.at(-1)!
+  if(meets(end)||end.lost)break
+  const hot=trial.nodes.filter(n=>!n.outage&&!['users','limiter','breaker'].includes(n.kind))
+    .filter(n=>n.capacity<100000&&frames.some(f=>f.util[n.id]>=92||f.queued[n.id]>0))
+    .sort((a,b)=>end.rejected[b.id]-end.rejected[a.id]||
+     Math.max(...frames.map(f=>f.queued[b.id]))-Math.max(...frames.map(f=>f.queued[a.id])))[0]
+  if(!hot)break
+  trial={...trial,nodes:trial.nodes.map(n=>n===hot?{...n,capacity:Math.min(100000,Math.ceil(n.capacity*1.5))}:n)}
+  frames=simulate(trial)
+ }
+ const end=frames.at(-1)!
+ const changes=trial.nodes.flatMap((n,i)=>{
+  const current=c.nodes[i].capacity
+  return n.capacity===current?[]:[{name:n.name,id:n.id,before:current,after:n.capacity}]
+ })
+ return {trial,end,changes,pass:meets(end)}
+}
