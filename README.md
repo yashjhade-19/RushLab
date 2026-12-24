@@ -1,12 +1,21 @@
 # RushLab 3.0
 
-[Download the standalone app](https://github.com/yashjhade-19/RushLab/raw/refs/heads/main/RushLab.html) · [Simulation model](ENGINE.md) · [Architecture](docs/Architecture.md)
+[Open RushLab 3.0](https://yashjhade-19.github.io/RushLab/) · [Download the standalone app](https://github.com/yashjhade-19/RushLab/raw/refs/heads/main/RushLab.html) · [Simulation model](ENGINE.md) · [Architecture](docs/Architecture.md)
 
 RushLab is an interactive system design lab. Draw how requests travel through a web application, send virtual traffic through it, and compare what happens before and after one change.
 
 ![RushLab home with an interactive sample architecture](RushLab.png)
 
-## Open the app
+## Take a guided tour
+
+1. [Open the live simulator](https://yashjhade-19.github.io/RushLab/). Click the mint robot in the lower-right corner. Choose **How do I start?** and **Try a guided example**. This creates a separate Flash sale workspace.
+2. In RushBot, click **Analyze my design** and **Apply trial and compare**. The database capacity rises from 800 to 1,200 operations per second. Rejections fall from 1,650 to zero.
+3. Look at the traffic path. At the peak of 2,400 requests per second, 70% of requests are reads and 80% of reads hit the cache. About 44% of traffic still reaches storage, or 1,056 operations per second. That explains why the original database fell behind.
+4. Close the comparison and open [Planner](https://yashjhade-19.github.io/RushLab/#Planner). Try 10,000 active users making 12 requests per minute, with 20% growth and a peak multiplier of 1. Test the resulting 2,400 requests per second, then review the example rates under [Costs](https://yashjhade-19.github.io/RushLab/#Costs).
+
+If you used another hosted copy, export your design as JSON there. On this site, choose **Projects → Manage or import → Import**. Each site stores its workspaces separately.
+
+## Open the app offline
 
 Extract the ZIP, then open **RushLab.html** in a modern desktop browser. Everything the app needs is in that file. It sends no traffic to real services. It requires no account, API key, Node installation or Java runtime to use.
 
