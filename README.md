@@ -1,10 +1,10 @@
-# RushLab 2.0
+# RushLab 3.0
 
-[Try RushLab in your browser](https://rushlab.friendlybroom128.chatgpt.site/) · [Project report](docs/RushLab-report.pdf) · [Presentation](docs/RushLab-viva.pdf)
+[Download the standalone app](https://github.com/yashjhade-19/RushLab/raw/refs/heads/main/RushLab.html) · [Simulation model](ENGINE.md) · [Architecture](docs/Architecture.md)
 
 RushLab is an interactive system design lab. Draw how requests travel through a web application, send virtual traffic through it, and compare what happens before and after one change.
 
-![Flash sale with a saturated database](RushLab.png)
+![RushLab home with an interactive sample architecture](RushLab.png)
 
 ## Open the app
 
@@ -18,13 +18,29 @@ Estimate requests per second by multiplying active users by average API calls pe
 
 ## A two-minute demo
 
-1. Open **Flash sale** in the folder menu. The first run is calculated automatically. If you previously changed it, choose **Restore template**, then run once.
+1. Choose **Open studio**. Open **Flash sale** in the folder menu. The first run is calculated automatically. If you previously changed it, choose **Restore template**, then run once.
 2. Open **Details**. The database spent a full second at 100% utilization. The system lost 1,650 requests.
 3. Select **Database**, change capacity from 800 to 1200 and click **Run simulation**. Playback defaults to 5× speed. Click **Finish run** to see the final figures immediately.
 4. Open **Compare**. Losses fell to zero. P95 fell from 285.8 to 36.1 milliseconds. Fourteen requests were still processing at the end.
 5. Open **Server outage**. Move the replay slider to 15 s. The offline server is dimmed. A load balancer routes new traffic around it. Select **Finish run** to return to the summary.
 
-The [project report](docs/RushLab-report.pdf) includes all four sample solutions. Try them yourself before reading the answers.
+The [original project report](docs/RushLab-report.pdf) and [presentation](docs/RushLab-viva.pdf) cover the 2.0 simulator and its four challenge solutions. The 3.0 guide below covers the expanded project.
+
+## What you can do in 3.0
+
+- **Home and Projects** give you 14 runnable scenarios and a blank canvas. The gallery creates copies. Projects opens your edits. Select the profile icon to create a separate set of designs in the same browser. Profiles are visible to everyone on that device and have no password or cross-device sync.
+- **Studio** includes 17 component types. Use the component search and select a node to edit it. A red indicator means the component is close to saturation. Try Auto scaling, Circuit breaker, Network lag and Read replicas to study recovery and routing.
+- **RushBot** is a local, rule-based guide. Ask how to start, what P95 means or where the bottleneck is. It simulates a possible change before offering to apply it. Changes can be undone.
+- **Generate** recognizes six common workloads from keywords. Try “a photo gallery with 1,500 requests per second”. Check the chosen pattern, select a service layout and open the proposed design in a new workspace.
+- **Planner** turns users, calls per minute, growth and burst size into peak demand. It tests bounded samples and tries capacity changes. The highest passing sample is an observed result. It cannot establish an exact maximum or guarantee production performance.
+- **Costs** multiplies editable hourly rates by average instance counts and monthly hours. Example prices are hypothetical USD rates. Update them to match any hardware changes. **Browse vs buy** is a separate experiment about read and write patterns.
+- **Learn** has a component explorer, six quiz questions and the original four challenges. **Interview** opens a fresh exercise with a five-minute timer. Click View brief in the studio to revisit the requirements. Submit to review scores. Leaving the exercise or reloading the tab ends the timer. This is self-directed practice.
+- **History** keeps 12 recent manual runs per profile. Restore a snapshot in a new project or compare it with the current design.
+- **Share** downloads PNG, SVG or Mermaid diagrams, exports JSON and prepares printable reports. A hosted copy can share an editable design in a URL fragment. A link contains the component names and configuration. Avoid sensitive data. Opening it requires confirmation before saving a copy. Use JSON to move between different sites or offline files.
+
+### A useful college demonstration
+
+Generate a two-server store, test a forecast of 10,000 active users making 12 requests per minute with 20% growth, then inspect a peak of 2,400 requests per second. Schedule a server outage, compare before and after, and discuss whether adding capacity or changing routing addresses the measured loss. Show the cost assumptions and export a diagram for your report.
 
 ## Explore
 
@@ -80,4 +96,4 @@ The app can also run on any static host. Upload the contents of dist after a bui
 - [Example comparison from the app](docs/comparison.pdf)
 - [Bundled licenses](NOTICES.txt)
 
-The app uses React, TypeScript, SVG, Vite, Vitest and Playwright. It runs a bounded model in the current browser tab. Live infrastructure, real requests, network delays, automatic retries, database replication and cloud billing are outside the model. Large graphs may briefly occupy the main browser thread.
+The app uses React, TypeScript, SVG, Vite, Vitest and Playwright. It runs a bounded model in the current browser tab. Real traffic, automatic retries, database replication lag, open socket lifetimes and actual cloud billing are outside the model. Large graphs may briefly occupy the main browser thread.

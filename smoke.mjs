@@ -15,6 +15,8 @@ try {
   const btn = (s) => page.getByTitle(s, { exact: true }).first().click();
   const includes = async (s) =>
     assert.ok((await page.locator("body").innerText()).includes(s), s);
+  await page.evaluate(()=>document.fonts.ready)
+  if(process.env.RUSHLAB_SCREENSHOT)await page.screenshot({path:"RushLab.png",animations:"disabled"})
   await click("Open studio");
   await includes("4.20");
   await click("Browse vs buy");

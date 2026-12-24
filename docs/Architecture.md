@@ -55,7 +55,7 @@ erDiagram
  RUN ||--|{ FRAME : records
 ```
 
-A workspace collection has a current name and a map of designs. A design contains nodes, edges and traffic settings. A node has a unique ID, type, name, capacity and position, plus optional outage, queue buffer or routing policy. Each edge is a pair of IDs. The exported run contains a design under c and per-second measurements under frames. Local storage keeps designs under rushlab.v2. Run history and undo history are temporary. There is no remote database.
+A workspace collection has a current name and a map of designs. A design contains nodes, edges and traffic settings. A node has a unique ID, type, name, capacity and position, plus optional outage, queue buffer or routing policy. Each edge is a pair of IDs. The exported run contains a design under c and per-second measurements under frames. Guest designs keep the rushlab.v2 key for compatibility. Named profiles use separate rushlab.v3 keys. Profile-specific local storage holds the 12 latest manual run configurations with summary counts, 10 interview results and per-project price overrides. A restored run is simulated again. Undo and redo are temporary. There is no remote database or account service. A shared link carries one validated configuration in its URL fragment. The app asks the recipient to save a fresh workspace.
 
 ## Source map
 
@@ -69,6 +69,11 @@ A workspace collection has a current name and a map of designs. A design contain
 | src/Results.tsx | Charts, run comparison and print tables |
 | src/Projects.tsx | Local projects, import validation and export |
 | src/Learn.tsx and labs.ts | Experiments, challenges and scoring |
+| src/Shell.tsx | Home, section navigation, templates and local profiles |
+| src/RushBot.tsx | Local intent matching, help and what-if comparisons |
+| src/Planner.tsx and planning.ts | Generator, workload forecasts, sizing trials and cost estimates |
+| src/Academy.tsx | Component explorer, quiz, timer, interview assessment |
+| src/Share.tsx | Run history, link review, diagrams and exports |
 
 ## Computational cost
 
