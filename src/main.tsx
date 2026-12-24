@@ -1,3 +1,5 @@
+import { Access, AccountPanel } from "./Access";
+import { signedIn, useSyncStatus } from "./storage";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -112,6 +114,7 @@ function App({
     { name, projects } = w,
     c = projects[name];
   const [saved, save] = useState(true);
+  const sync = useSyncStatus();
   const [history, H] = useState<Config[]>([]),
     [future, F] = useState<Config[]>([]);
   const [sel, pick] = useState(""),
@@ -182,8 +185,7 @@ function App({
   const n = c.nodes.find((n) => n.id === sel);
   useEffect(() => {
     try {
-      localStorage.setItem(workspaceKey(profile), JSON.stringify(w));
-      save(true);
+      save(keep(workspaceKey(profile), w));
     } catch {
       save(false);
     }
@@ -291,7 +293,7 @@ function App({
                 <div className="space" />
                 <span className="saved">
                   <CloudCheck />
-                  {saved ? "Saved locally" : "Session only"}
+                  {saved ? sync : "Session only"}
                 </span>
                 <i />
                 <button
@@ -528,7 +530,14 @@ function App({
           show={() => open("Interview brief")}
         />
       )}
+      {signedIn() && sync !== "Synced" && sync !== "Saving…" && (
+        <button className="syncAlert" onClick={() => open("Profiles")}>
+          {sync} · Check account
+        </button>
+      )}
       <RushBot
+        dialog={open}
+        page={page}
         name={name}
         c={c}
         n={studio ? n : undefined}
@@ -546,7 +555,8 @@ function App({
           {modal === "Interview brief" && session && (
             <Brief index={session.index} />
           )}
-          {modal === "Profiles" && (
+          {modal === "Profiles" && <AccountPanel name={profile} />}
+          {modal === "Profiles" && !signedIn() && (
             <Profiles
               profile={profile}
               choose={(p) => {
@@ -637,14 +647,18 @@ function App({
 function Root() {
   const [profile, pick] = useState(() => readLocal("rushlab.profile", "Guest"));
   return (
-    <App
-      key={profile}
-      profile={profile}
-      choose={(p) => {
-        keep("rushlab.profile", p);
-        pick(p);
-      }}
-    />
+    <Access>
+      {(account) => (
+        <App
+          key={account?.name ?? profile}
+          profile={account?.name ?? profile}
+          choose={(p) => {
+            keep("rushlab.profile", p);
+            pick(p);
+          }}
+        />
+      )}
+    </Access>
   );
 }
 createRoot(document.getElementById("root")!).render(<Root />);

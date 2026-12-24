@@ -1,3 +1,4 @@
+import { readLocal, keep } from "./storage";
 import { useState, useMemo } from "react";
 import {
   generate,
@@ -345,22 +346,16 @@ function Capacity({ c, name, create, go }: Props) {
 }
 function Pricing({ name, profile, c }: Props) {
   const key = "rushlab.prices." + JSON.stringify([profile, name]);
-  const [rates, change] = useState<Record<string, number>>(() => {
-    try {
-      return JSON.parse(localStorage.getItem(key) || "{}");
-    } catch {
-      return {};
-    }
-  });
+  const [rates, change] = useState<Record<string, number>>(() =>
+    readLocal(key, {}),
+  );
   const [hours, h] = useState(730),
     [budget, b] = useState(300);
   const frames = useMemo(() => simulate(c), [c]);
   const { rows, total } = estimate(c, frames, hours, rates);
   function update(next: Record<string, number>) {
     change(next);
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-    } catch {}
+    keep(key, next);
   }
   return (
     <>

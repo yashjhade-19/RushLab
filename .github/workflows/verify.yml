@@ -20,6 +20,7 @@ jobs:
           curl --retry 8 --retry-connrefused --retry-delay 1 -fs -o /dev/null http://localhost:4173/
           npm run smoke
       - run: node offline.mjs
+      - run: npm run test:accounts
 
       - uses: actions/upload-artifact@v4
         with:

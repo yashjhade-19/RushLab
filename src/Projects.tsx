@@ -1,3 +1,4 @@
+import { readLocal, signedIn } from "./storage";
 import { useRef, useState } from "react";
 import {
   Folder,
@@ -16,9 +17,7 @@ export const workspaceKey = (profile: string) =>
   profile === "Guest" ? "rushlab.v2" : "rushlab.v3." + profile;
 export function load(profile = "Guest"): Workspace {
   try {
-    const data = JSON.parse(
-      localStorage.getItem(workspaceKey(profile)) || "null",
-    );
+    const data = readLocal<Workspace | null>(workspaceKey(profile), null);
     if (data?.projects?.[data.name]?.nodes)
       return { name: data.name, projects: { ...templates, ...data.projects } };
   } catch {}
@@ -92,7 +91,8 @@ export function Projects({ w, switchTo, restore }: Props) {
   return (
     <>
       <p>
-        Each workspace keeps its own changes in this browser. Switching clears
+        Each workspace keeps its own changes{" "}
+        {signedIn() ? "in your account" : "in this browser"}. Switching clears
         the run comparison.
       </p>
       <div className="worklist">

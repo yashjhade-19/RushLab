@@ -71,21 +71,8 @@ export function Side({ page, go, open, profile }: NavProps) {
     </nav>
   );
 }
-export function readLocal<T>(key: string, otherwise: T): T {
-  try {
-    return JSON.parse(localStorage.getItem(key) ?? "null") ?? otherwise;
-  } catch {
-    return otherwise;
-  }
-}
-export function keep(key: string, data: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(data));
-    return true;
-  } catch {
-    return false;
-  }
-}
+import { readLocal, keep, signedIn, useSyncStatus } from "./storage";
+export { readLocal, keep } from "./storage";
 export function Profiles({
   profile,
   choose,
@@ -99,7 +86,7 @@ export function Profiles({
   return (
     <>
       <p>
-        Choose a local profile for your workspaces, run history and practice
+        Choose a guest profile for your workspaces, run history and practice
         scores. Anyone using this browser can switch profiles. Export important
         work before clearing browser data.
       </p>
@@ -265,6 +252,7 @@ export function Welcome({
   create,
 }: WelcomeProps) {
   const home = page === "Home";
+  const sync = useSyncStatus();
   const [filter, set] = useState("");
   return (
     <>
@@ -291,7 +279,10 @@ export function Welcome({
                 Generate design
               </button>
             </div>
-            <p className="note">Continue with {name} · Saved in this browser</p>
+            <p className="note">
+              Continue with {name} ·{" "}
+              {signedIn() ? sync : "Saved in this browser"}
+            </p>
           </div>
           <Diagram />
         </div>

@@ -634,3 +634,52 @@ button.botLaunch:hover:not(:disabled) {
   min-width: 0;
   margin: 0;
 }
+button.botLaunch {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button.botLaunch:active {
+  cursor: grabbing;
+}
+button.botLaunch svg {
+  pointer-events: none;
+}
+.bot {
+  overflow-y: auto;
+  font-size: 14px;
+}
+.botTitle,
+.bot form,
+.bot .prompts,
+.bot .context {
+  flex-shrink: 0;
+}
+.bot .conversation {
+  overscroll-behavior: contain;
+  min-height: 76px;
+}
+.bot .bubble {
+  white-space: pre-line;
+}
+.bot .prompts button {
+  font-size: 12px;
+}
+.bot button:focus-visible,
+.botLaunch:focus-visible,
+.access :focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+@media (max-height: 425px) {
+  .bot .prompts,
+  .bot .context {
+    display: none;
+  }
+  .bot .botTitle,
+  .bot form {
+    padding: 5px 12px;
+  }
+}

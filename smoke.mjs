@@ -18,6 +18,52 @@ try {
   await page.evaluate(() => document.fonts.ready);
   if (process.env.RUSHLAB_SCREENSHOT)
     await page.screenshot({ path: "RushLab.png", animations: "disabled" });
+  await includes("Welcome back");
+  assert.equal(await page.locator("nav").count(), 0);
+  await click("Register");
+  await includes("Create your workspace");
+  assert.ok(
+    (await page.locator(".accessPrimary").getAttribute("href")).includes(
+      "enter=register",
+    ),
+  );
+  await page.setViewportSize({ width: 360, height: 740 });
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    360,
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await click("Log in");
+  await click("Continue as guest");
+  const bubble = page.getByLabel("Open RushBot");
+  const old = await bubble.boundingBox();
+  await page.mouse.move(old.x + 24, old.y + 24);
+  await page.mouse.down();
+  await page.mouse.move(316, 230, { steps: 10 });
+  await page.mouse.up();
+  await bubble.waitFor();
+  assert.ok(Math.abs((await bubble.boundingBox()).x - 292) < 2);
+  await page.reload();
+  await bubble.waitFor();
+  assert.ok(Math.abs((await bubble.boundingBox()).y - 206) < 2);
+  await bubble.press("ArrowRight");
+  assert.ok(Math.abs((await bubble.boundingBox()).x - 304) < 2);
+  await bubble.click();
+  const ask = async (text) => {
+    const input = page.getByLabel("Ask RushBot");
+    await input.fill(text);
+    await input.press("Enter");
+  };
+  await ask("Why is the database red?");
+  await includes("1,650");
+  await ask("What if I increase it to 1,200?");
+  await includes("1,650 → 0");
+  await btn("Reset launcher position");
+  await btn("Close RushBot");
+  await page.reload();
+  await bubble.waitFor();
+  assert.ok(Math.abs((await bubble.boundingBox()).x - old.x) < 2);
+
   await click("Open studio");
   await includes("4.20");
   await click("Browse vs buy");

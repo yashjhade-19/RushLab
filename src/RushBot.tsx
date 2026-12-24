@@ -1,20 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Bot, Send, X } from "lucide-react";
-import { classes, diagnosis, peak, num, templates } from "./model";
-import { meta } from "./art";
+import { diagnosis, peak, num, templates } from "./model";
+
 import { validate, simulate, type Config, type Block } from "./engine";
 
-type Action =
-  | "tour"
-  | "compare"
-  | "Generate"
-  | "Learn"
-  | "Costs"
-  | "Studio"
-  | "Planner"
-  | "Interview"
-  | "Share";
-type Answer = { text: string; label?: string; action?: Action; next?: Config };
+import { guidance, type Answer } from "./guidance";
+import { useLauncher } from "./useLauncher";
+import { RotateCcw } from "lucide-react";
 type Props = {
   c: Config;
   name: string;
@@ -23,9 +15,18 @@ type Props = {
   create: (name: string, c: Config) => void;
   apply: (c: Config) => void;
   share: () => void;
+  page: string;
+  dialog: (s: string) => void;
 };
-export function answer(q: string, c: Config, n?: Block): Answer {
+export function answer(
+  q: string,
+  c: Config,
+  n?: Block,
+  page = "Studio",
+): Answer {
   const s = q.trim().toLowerCase();
+  const advice = guidance(s, c, n, page);
+  if (advice) return advice;
   if (/start|begin|tour|new here|first|use rush|guide/.test(s))
     return {
       text: "Start with Flash sale. Users arrive in a burst. Follow the arrows to see which service turns red. Run the simulation, then ask me to analyze it.",
@@ -33,7 +34,7 @@ export function answer(q: string, c: Config, n?: Block): Answer {
       action: "tour",
     };
   if (
-    /analy|bottleneck|improve|fix|optimi|slow|problem|reject|failing|wrong|diagnos/.test(
+    /analy|bottleneck|improve|fix|optimi|slow|problem|reject|failing|wrong|diagnos|drop|overload|errors|lost|failures|losses/.test(
       s,
     )
   ) {
@@ -92,96 +93,67 @@ export function answer(q: string, c: Config, n?: Block): Answer {
         (trial.completed ? trial.p95 + " ms" : "unavailable") +
         ".",
       next,
+      focus: node.id,
       label: "Apply trial and compare",
       action: "compare",
     };
   }
-  if (/cost|price|budget|spend/.test(s))
+  if (/rps|req\/s|traffic|requests per second|capacity/.test(s))
     return {
-      text: "Adjust the hourly price of each service and your monthly budget. Scaling pools use the average number of running instances.",
-      label: "Estimate costs",
-      action: "Costs",
-    };
-  if (/generat|make|build|design a|create/.test(s))
-    return {
-      text: "Describe an app and peak requests per second. Then choose one server, a balanced pair or a scaling pool for supported workloads.",
-      label: "Generate a design",
-      action: "Generate",
-    };
-  if (/share|export|save|png|pdf/.test(s))
-    return {
-      text: "Share an editable link, download JSON for another browser, or use a diagram and a PDF report in your presentation.",
-      label: "Share design",
-      action: "Share",
-    };
-  if (/interview|test me|practi/.test(s))
-    return {
-      text: "Choose a brief, edit the starter design and submit for a score. You have five minutes.",
-      label: "Try an interview",
-      action: "Interview",
-    };
-  if (/p95|latency|percentile/.test(s))
-    return {
-      text: "P95 is how long 95% of completed requests took or less. If it is 80 ms, about 1 in 20 took longer. Check rejections too, since failed requests are excluded.",
-    };
-  if (/scal/.test(s))
-    return {
-      text: "Select an API server and enable automatic scaling. A busy pool adds an instance after the delay. Use the Auto scaling template and watch the instance count during a spike.",
-      action: "Studio",
-      label: "Open editor",
-    };
-  if (
-    /capacity|users|traffic|rps|throughput|load/.test(s) &&
-    !s.includes("balanc")
-  )
-    return {
-      text: "10,000 active users making 12 requests each minute produce 2,000 requests per second. Allow for growth and sudden spikes, then test that forecast.",
-      label: "Try the planner",
+      text:
+        "This design peaks at " +
+        num(c.rate) +
+        " requests per second for a " +
+        c.duration +
+        "-second " +
+        c.pattern +
+        " workload. For a workload forecast, enter active users and requests per minute in Planner.",
       action: "Planner",
-    };
-  if (/outage|fail|packet|network/.test(s))
-    return {
-      text: "Select a component and schedule an outage. To model poor connectivity, deselect it and enable Network fault in Traffic settings. Compare the new losses and P95 with a healthy run.",
-      label: "Open editor",
-      action: "Studio",
-    };
-  const kind = /select|this node|this component/.test(s)
-    ? n?.kind
-    : (classes.find(
-        (k) => s.includes(meta[k].title.toLowerCase()) || s === k,
-      ) ??
-      (/server/.test(s)
-        ? "server"
-        : /queue/.test(s)
-          ? "queue"
-          : /cache/.test(s)
-            ? "cache"
-            : undefined));
-  if (kind)
-    return {
-      text: meta[kind].title + " · " + meta[kind].help,
-      label: "Explore examples",
-      action: "Learn",
+      label: "Try the planner",
     };
   return {
-    text: "I can explain a component, analyze the current design or help you find a tool. Try “How do I start?”, “What is a cache?” or “Analyze my design”.",
+    text:
+      "I don’t recognize that question yet. I can help with this " +
+      page +
+      " screen, your diagram or a simulation. Try “What should I do next?” or select a component and ask “Why is it red?”",
+    action: "Quick guide",
+    label: "Open guide",
   };
 }
 type Message = Answer & { mine?: boolean; base?: Config };
-export function RushBot({ name, n, c, apply, create, go, share }: Props) {
+export function RushBot({
+  name,
+  n,
+  c,
+  apply,
+  create,
+  go,
+  share,
+  page,
+  dialog,
+}: Props) {
   const [visible, toggle] = useState(false),
     [q, type] = useState(""),
     [messages, write] = useState<Message[]>([]);
+  const launcher = useLauncher(() => toggle(true));
   const log = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [visible, messages]);
   function ask(s: string) {
     if (!s.trim()) return;
+    const previous = messages.at(-1);
+    const follow =
+      previous?.base === c &&
+      previous.focus &&
+      /\b(it|that|this|instead|double|change|what about)\b/i.test(s)
+        ? c.nodes.find((b) => b.id === previous.focus)
+        : undefined;
+    const reply = answer(s, c, n ?? follow, page);
     write((ms) => [
       ...ms.slice(-20),
       { text: s, mine: true },
-      { ...answer(s, c, n), base: c },
+      { ...reply, base: c },
     ]);
     type("");
   }
@@ -203,6 +175,17 @@ export function RushBot({ name, n, c, apply, create, go, share }: Props) {
       }
       apply(m.next);
     } else if (m.action === "Share") share();
+    else if (
+      m.action &&
+      [
+        "History",
+        "Quick guide",
+        "Profiles",
+        "Challenges",
+        "Browse vs buy",
+      ].includes(m.action)
+    )
+      dialog(m.action === "History" ? "Run history" : m.action);
     else if (m.action) go(m.action);
     toggle(false);
   }
@@ -211,27 +194,30 @@ export function RushBot({ name, n, c, apply, create, go, share }: Props) {
       <button
         className="botLaunch"
         aria-label="Open RushBot"
-        title="RushBot"
-        onClick={() => toggle(true)}
+        title="RushBot · Drag to move or use arrow keys. Home resets position."
+        {...launcher.props}
       >
         <Bot />
       </button>
     );
   return (
-    <section className="bot" aria-label="RushBot">
+    <section style={launcher.panelStyle} className="bot" aria-label="RushBot">
       <div className="row botTitle">
         <Bot />
         <b>RushBot</b>
         <small>Local guide</small>
         <div className="space" />
+        <button title="Reset launcher position" onClick={launcher.reset}>
+          <RotateCcw />
+        </button>
         <button title="Close RushBot" onClick={() => toggle(false)}>
           <X />
         </button>
       </div>
       <div className="conversation" ref={log} role="log">
         <div className="bubble">
-          I can explain the canvas or test a change to your design. I use
-          built-in rules and the local simulator.
+          I can explain {page}, check connections and test changes to your
+          design. Ask in your own words. I use local rules and the simulator.
         </div>
         {messages.map((m, i) => (
           <div className={m.mine ? "bubble mine" : "bubble"} key={i}>
@@ -255,6 +241,7 @@ export function RushBot({ name, n, c, apply, create, go, share }: Props) {
           "How do I start?",
           "Analyze my design",
           n ? "Explain selected node" : "What is P95?",
+          "What should I do next?",
         ].map((s) => (
           <button key={s} onClick={() => ask(s)}>
             {s}

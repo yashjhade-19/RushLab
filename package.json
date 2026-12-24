@@ -1,14 +1,16 @@
 {
   "name": "rushlab",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Interactive architecture simulator with capacity planning, failure drills and interview practice",
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run && node --test server/check.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "smoke": "node smoke.mjs",
-    "release": "npm run build && node -e \"require('node:fs').copyFileSync('dist/index.html','RushLab.html')\""
+    "release": "npm run build && node -e \"require('node:fs').copyFileSync('dist/index.html','RushLab.html')\"",
+    "build:site": "npm run build && node server/build.mjs",
+    "test:accounts": "node server/build.mjs && node server/check-client.mjs"
   },
   "keywords": [],
   "author": "",

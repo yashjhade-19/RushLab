@@ -69,7 +69,7 @@ const front: Kind[] = [
 ];
 const sinks: Kind[] = ["db", "shard", "replica", "storage"];
 const post: Kind[] = ["cache", "queue", "broker", "worker", ...sinks];
-const nextKinds: Record<Kind, Kind[]> = {
+export const nextKinds: Record<Kind, Kind[]> = {
   users: front,
   gateway: front,
   proxy: front,

@@ -18,6 +18,7 @@ try {
   await page.context().setOffline(true);
   await page.goto(pathToFileURL(resolve("RushLab.html")).href);
   const click = (text) => page.getByText(text, { exact: true }).first().click();
+  await click("Continue as guest");
   await click("Open studio");
   await click("Run simulation");
   await click("Finish run");
