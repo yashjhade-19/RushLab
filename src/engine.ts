@@ -1,8 +1,25 @@
 /** Deterministic, local-only simulator. All internal timestamps are in seconds. */
 export type Block = {
   id: string;
-  kind: "users" | "lb" | "server" | "cache" | "queue" | "db" | "gateway" | "limiter" | "cdn" | "proxy" | "broker" | "worker" | "replica" | "shard" | "storage" | "socket" | "breaker";
-  scale?: {min:number;max:number;up:number;down:number;delay:number};
+  kind:
+    | "users"
+    | "lb"
+    | "server"
+    | "cache"
+    | "queue"
+    | "db"
+    | "gateway"
+    | "limiter"
+    | "cdn"
+    | "proxy"
+    | "broker"
+    | "worker"
+    | "replica"
+    | "shard"
+    | "storage"
+    | "socket"
+    | "breaker";
+  scale?: { min: number; max: number; up: number; down: number; delay: number };
   buffer?: number;
   outage?: { start: number; end: number };
   policy?: "round" | "least" | "weighted";
@@ -12,7 +29,7 @@ export type Block = {
   y: number;
 };
 export type Config = {
-  network?:{delayMs:number;loss:number;start:number;end:number};
+  network?: { delayMs: number; loss: number; start: number; end: number };
   rate: number;
   pattern: "steady" | "ramp" | "spike";
   duration: number;
@@ -30,25 +47,47 @@ export type Frame = {
   util: Record<string, number>;
   queued: Record<string, number>;
   down: string[];
-  instances:Record<string,number>;
-  lost:number;
-  open:string[];
+  instances: Record<string, number>;
+  lost: number;
+  open: string[];
   rejected: Record<string, number>;
   sent: number;
   completed: number;
   failed: number;
 };
 
-type Kind=Block["kind"]
-const front:Kind[]=["gateway","proxy","limiter","breaker","cdn","lb","server","socket"]
-const sinks:Kind[]=["db","shard","replica","storage"]
-const post:Kind[]=["cache","queue","broker","worker",...sinks]
-const nextKinds:Record<Kind,Kind[]>={
-  users:front,gateway:front,proxy:front,limiter:front,lb:front,cdn:[...front,"storage"],
-  server:[...post,"breaker"],socket:[...post,"breaker"],breaker:[...front,...post],
-  worker:["cache","breaker",...sinks],queue:["worker",...sinks],broker:["worker",...sinks],cache:sinks,
-  db:[],shard:[],storage:[],replica:[]
-}
+type Kind = Block["kind"];
+const front: Kind[] = [
+  "gateway",
+  "proxy",
+  "limiter",
+  "breaker",
+  "cdn",
+  "lb",
+  "server",
+  "socket",
+];
+const sinks: Kind[] = ["db", "shard", "replica", "storage"];
+const post: Kind[] = ["cache", "queue", "broker", "worker", ...sinks];
+const nextKinds: Record<Kind, Kind[]> = {
+  users: front,
+  gateway: front,
+  proxy: front,
+  limiter: front,
+  lb: front,
+  cdn: [...front, "storage"],
+  server: [...post, "breaker"],
+  socket: [...post, "breaker"],
+  breaker: [...front, ...post],
+  worker: ["cache", "breaker", ...sinks],
+  queue: ["worker", ...sinks],
+  broker: ["worker", ...sinks],
+  cache: sinks,
+  db: [],
+  shard: [],
+  storage: [],
+  replica: [],
+};
 const between = (v: number, low: number, high: number) =>
   Number.isFinite(v) && v >= low && v <= high;
 
@@ -78,19 +117,39 @@ export function validate(c: Config): string | null {
     return "Each connection must have a source and destination.";
   const byId = new Map(c.nodes.map((n) => [n.id, n]));
   if (byId.size !== c.nodes.length) return "Each component needs a unique ID.";
-  const net=c.network
-  if(net!==undefined&&(!net||!between(net.delayMs,0,5000)||!between(net.loss,0,100)||!Number.isInteger(net.start)||!Number.isInteger(net.end)||net.start<0||net.end>c.duration||net.end<=net.start))
-    return "Check network fault timing, loss and delay."
+  const net = c.network;
+  if (
+    net !== undefined &&
+    (!net ||
+      !between(net.delayMs, 0, 5000) ||
+      !between(net.loss, 0, 100) ||
+      !Number.isInteger(net.start) ||
+      !Number.isInteger(net.end) ||
+      net.start < 0 ||
+      net.end > c.duration ||
+      net.end <= net.start)
+  )
+    return "Check network fault timing, loss and delay.";
   for (const n of c.nodes) {
-    const z=n.scale
-    if(z!==undefined&&(!z||n.kind!=="server"||![z.min,z.max,z.delay].every(Number.isInteger)||!between(z.min,1,32)||!between(z.max,z.min,32)||!between(z.delay,1,60)||!between(z.down,0,99)||!between(z.up,z.down+1,100)))
-      return "Check scaling thresholds, delay and instance limits."
+    const z = n.scale;
+    if (
+      z !== undefined &&
+      (!z ||
+        n.kind !== "server" ||
+        ![z.min, z.max, z.delay].every(Number.isInteger) ||
+        !between(z.min, 1, 32) ||
+        !between(z.max, z.min, 32) ||
+        !between(z.delay, 1, 60) ||
+        !between(z.down, 0, 99) ||
+        !between(z.up, z.down + 1, 100))
+    )
+      return "Check scaling thresholds, delay and instance limits.";
     if (!Object.hasOwn(nextKinds, n.kind)) return "Unknown component type.";
     if (n.kind !== "users" && !between(n.capacity, 1, 100000))
       return `Set the capacity of ${n.name} between 1 and 100,000 requests per second.`;
     if (
       n.buffer !== undefined &&
-      (!["queue","broker"].includes(n.kind) ||
+      (!["queue", "broker"].includes(n.kind) ||
         !Number.isInteger(n.buffer) ||
         !between(n.buffer, 0, 100000))
     )
@@ -130,18 +189,25 @@ export function validate(c: Config): string | null {
     outputs.set(a, links.add(b));
     inputs.add(b);
   }
-  const seen=new Set<string>(),visiting=new Set<string>()
-  function cycle(id:string):boolean{
-    if(visiting.has(id))return true
-    if(seen.has(id))return false
-    visiting.add(id)
-    for(const child of outputs.get(id)??[]) if(cycle(child))return true
-    visiting.delete(id);seen.add(id);return false
+  const seen = new Set<string>(),
+    visiting = new Set<string>();
+  function cycle(id: string): boolean {
+    if (visiting.has(id)) return true;
+    if (seen.has(id)) return false;
+    visiting.add(id);
+    for (const child of outputs.get(id) ?? []) if (cycle(child)) return true;
+    visiting.delete(id);
+    seen.add(id);
+    return false;
   }
-  if(c.nodes.some(n=>cycle(n.id)))return "Remove the connection loop."
-  for(const group of outputs.values()){
-    const kinds=[...group].map(id=>byId.get(id)!.kind)
-    if(kinds.includes("replica")&&!kinds.some(k=>["db","shard","storage"].includes(k)))return "Connect a primary database alongside the read replica for writes."
+  if (c.nodes.some((n) => cycle(n.id))) return "Remove the connection loop.";
+  for (const group of outputs.values()) {
+    const kinds = [...group].map((id) => byId.get(id)!.kind);
+    if (
+      kinds.includes("replica") &&
+      !kinds.some((k) => ["db", "shard", "storage"].includes(k))
+    )
+      return "Connect a primary database alongside the read replica for writes.";
   }
   for (const n of c.nodes) {
     if (n.kind !== "users" && !inputs.has(n.id))
@@ -172,29 +238,68 @@ function arrivals(c: Config, i: number) {
   return c.rate;
 }
 
-type Request = { start: number; end: number; cacheableHit: boolean;read:boolean };
-const targetMs = { users: 0, lb: 2, server: 20, cache: 2, queue: 10, db: 12, gateway:4,limiter:1,cdn:2,proxy:2,broker:6,worker:25,replica:9,shard:12,storage:30,socket:8,breaker:1 };
+type Request = {
+  start: number;
+  end: number;
+  cacheableHit: boolean;
+  read: boolean;
+};
+const targetMs = {
+  users: 0,
+  lb: 2,
+  server: 20,
+  cache: 2,
+  queue: 10,
+  db: 12,
+  gateway: 4,
+  limiter: 1,
+  cdn: 2,
+  proxy: 2,
+  broker: 6,
+  worker: 25,
+  replica: 9,
+  shard: 12,
+  storage: 30,
+  socket: 8,
+  breaker: 1,
+};
 
 class Station {
-  slots:number;
-  instances=1;
-  get workers(){return this.slots*this.instances}
-  scheduled=0; direction=0; admitted=0; nextProbe=0;
-  scale(t:number,util:number){
-    const plan=this.node.scale
-    if(!plan||this.down)return
-    if(!this.scheduled){
-      this.direction=util>=plan.up&&this.instances<plan.max?1:util<=plan.down&&this.instances>plan.min?-1:0
-      if(this.direction)this.scheduled=t+plan.delay
+  slots: number;
+  instances = 1;
+  get workers() {
+    return this.slots * this.instances;
+  }
+  scheduled = 0;
+  direction = 0;
+  admitted = 0;
+  nextProbe = 0;
+  scale(t: number, util: number) {
+    const plan = this.node.scale;
+    if (!plan || this.down) return;
+    if (!this.scheduled) {
+      this.direction =
+        util >= plan.up && this.instances < plan.max
+          ? 1
+          : util <= plan.down && this.instances > plan.min
+            ? -1
+            : 0;
+      if (this.direction) this.scheduled = t + plan.delay;
     }
-    if(this.scheduled&&t>=this.scheduled){
-      this.scheduled=0
-      this.instances+=this.direction
+    if (this.scheduled && t >= this.scheduled) {
+      this.scheduled = 0;
+      this.instances += this.direction;
       // Recompute waiting jobs for the new pool, keeping completions in order.
-      for(let i=this.head;i<this.pending.length;i++){
-        const slot=i-this.workers
-        const earliest=slot<this.head?t:this.pending[slot].end
-        this.pending[i].end=this.direction===1?Math.min(this.pending[i].end,earliest+this.service):Math.max(this.pending[i].end,slot<this.head?t:earliest+this.service)
+      for (let i = this.head; i < this.pending.length; i++) {
+        const slot = i - this.workers;
+        const earliest = slot < this.head ? t : this.pending[slot].end;
+        this.pending[i].end =
+          this.direction === 1
+            ? Math.min(this.pending[i].end, earliest + this.service)
+            : Math.max(
+                this.pending[i].end,
+                slot < this.head ? t : earliest + this.service,
+              );
       }
     }
   }
@@ -225,7 +330,7 @@ class Station {
   }
 
   setHealth(t: number) {
-    this.admitted=0
+    this.admitted = 0;
     const outage = this.node.outage;
     this.down = !!outage && outage.start <= t && t < outage.end;
     if (this.down && this.count) {
@@ -244,19 +349,27 @@ class Station {
       1,
       Math.round((capacity * targetMs[node.kind]) / 1000),
     );
-    this.instances=node.scale?.min??1; this.service = this.slots / capacity;
-    this.queueLimit =
-      ["queue","broker"].includes(node.kind) ? (node.buffer ?? 3000) : Math.ceil(capacity / 4);
+    this.instances = node.scale?.min ?? 1;
+    this.service = this.slots / capacity;
+    this.queueLimit = ["queue", "broker"].includes(node.kind)
+      ? (node.buffer ?? 3000)
+      : Math.ceil(capacity / 4);
   }
 
-  route(req:Request): Station | undefined {
-    if(this.links.some(x=>x.node.kind==="replica")){
-      const eligible=this.links.filter(x=>x.node.kind==="replica"&&!x.down)
-      const pool=req.read&&eligible.length?eligible:this.links.filter(x=>x.node.kind!=="replica")
-      return pool[this.cursor++%pool.length]
+  route(req: Request): Station | undefined {
+    if (this.links.some((x) => x.node.kind === "replica")) {
+      const eligible = this.links.filter(
+        (x) => x.node.kind === "replica" && !x.down,
+      );
+      const pool =
+        req.read && eligible.length
+          ? eligible
+          : this.links.filter((x) => x.node.kind !== "replica");
+      return pool[this.cursor++ % pool.length];
     }
     const links = this.links;
-    if (this.node.kind !== "lb" && this.node.kind !== "proxy") return links[this.cursor++ % links.length];
+    if (this.node.kind !== "lb" && this.node.kind !== "proxy")
+      return links[this.cursor++ % links.length];
     // Only explicit load balancers perform health checks.
     if (this.node.policy === "weighted") {
       let total = 0,
@@ -286,12 +399,15 @@ class Station {
 
   forward(req: Request, now: number) {
     const next = this.route(req);
-    if(this.node.kind==="breaker"&&next){
-      if(now<this.nextProbe){this.rejected++;return}
-      const before=next.rejected
-      next.accept(req,now)
-      if(next.rejected>before)this.nextProbe=now+2
-      return
+    if (this.node.kind === "breaker" && next) {
+      if (now < this.nextProbe) {
+        this.rejected++;
+        return;
+      }
+      const before = next.rejected;
+      next.accept(req, now);
+      if (next.rejected > before) this.nextProbe = now + 2;
+      return;
     }
     if (!next) this.rejected++;
     else next.accept(req, now);
@@ -303,8 +419,14 @@ class Station {
   }
 
   accept(req: Request, now: number) {
-    if(this.down&&["cache","cdn"].includes(this.node.kind)){this.forward(req,now);return}
-    if(this.node.kind==="limiter"&&this.admitted++>=this.node.capacity){this.rejected++;return}
+    if (this.down && ["cache", "cdn"].includes(this.node.kind)) {
+      this.forward(req, now);
+      return;
+    }
+    if (this.node.kind === "limiter" && this.admitted++ >= this.node.capacity) {
+      this.rejected++;
+      return;
+    }
     if (this.down || this.count >= this.workers + this.queueLimit) {
       this.rejected++;
       return;
@@ -323,7 +445,18 @@ class Station {
 
 const epsilon = 1e-10;
 const downstreamFirst = {
-  users: 4,gateway:4,cdn:4,proxy:4,limiter:4,breaker:3,broker:2,worker:1,storage:0,shard:0,replica:0,socket:2,
+  users: 4,
+  gateway: 4,
+  cdn: 4,
+  proxy: 4,
+  limiter: 4,
+  breaker: 3,
+  broker: 2,
+  worker: 1,
+  storage: 0,
+  shard: 0,
+  replica: 0,
+  socket: 2,
   lb: 3,
   server: 2,
   cache: 1,
@@ -355,8 +488,9 @@ export function simulate(c: Config): Frame[] {
   // 0.1ms resolution. No completion can take longer than the observation window.
   const histogram = new Uint32Array(1 + c.duration * 10000);
 
-  let lost=0, cursor=0
-  const delayed:{req:Request;due:number;from:Station}[]=[]
+  let lost = 0,
+    cursor = 0;
+  const delayed: { req: Request; due: number; from: Station }[] = [];
   function advance(until: number) {
     while (true) {
       let station: Station | undefined;
@@ -368,15 +502,24 @@ export function simulate(c: Config): Frame[] {
           next = first.end;
         }
       }
-      const delayedArrival=delayed[cursor]
-      if(delayedArrival&&delayedArrival.due<=until+epsilon&&delayedArrival.due<next){
-        cursor++;delayedArrival.from.forward(delayedArrival.req,delayedArrival.due);continue
+      const delayedArrival = delayed[cursor];
+      if (
+        delayedArrival &&
+        delayedArrival.due <= until + epsilon &&
+        delayedArrival.due < next
+      ) {
+        cursor++;
+        delayedArrival.from.forward(delayedArrival.req, delayedArrival.due);
+        continue;
       }
       if (!station || next > until + epsilon) return;
       station.account(next);
       const req = station.finish();
       const kind = station.node.kind;
-      if (sinks.includes(kind) || ((kind === "cache"||kind==="cdn") && req.cacheableHit)) {
+      if (
+        sinks.includes(kind) ||
+        ((kind === "cache" || kind === "cdn") && req.cacheableHit)
+      ) {
         completed++;
         histogram[Math.round((next - req.start) * 10000)]++;
       } else station.forward(req, next);
@@ -395,15 +538,20 @@ export function simulate(c: Config): Frame[] {
       // Draw both samples for every arrival, independent of routing and failures.
       const read = sample(c.reads);
       const cacheableHit = sample(c.hit) && read;
-      const req={start,end:start,cacheableHit,read},net=c.network
-      if(net&&i>=net.start&&i<net.end){
-        if((Math.imul(sent,2654435761)>>>0)/2**32*100<net.loss){source.rejected++;lost++}
-        else delayed.push({req,due:start+net.delayMs/1000,from:source})
-      }else source.forward(req,start)
+      const req = { start, end: start, cacheableHit, read },
+        net = c.network;
+      if (net && i >= net.start && i < net.end) {
+        if (((Math.imul(sent, 2654435761) >>> 0) / 2 ** 32) * 100 < net.loss) {
+          source.rejected++;
+          lost++;
+        } else
+          delayed.push({ req, due: start + net.delayMs / 1000, from: source });
+      } else source.forward(req, start);
     }
     advance(i + 1);
-    const down: string[] = [],open:string[]=[]
-    const instances:Record<string,number>=Object.create(null)
+    const down: string[] = [],
+      open: string[] = [];
+    const instances: Record<string, number> = Object.create(null);
     const rejected: Frame["rejected"] = Object.create(null);
     let failed = 0;
     const util: Frame["util"] = Object.create(null);
@@ -415,9 +563,9 @@ export function simulate(c: Config): Frame[] {
       failed += s.rejected;
       util[s.node.id] = round((100 * s.busy) / s.workers);
       queued[s.node.id] = Math.max(0, s.count - s.workers);
-      if(s.nextProbe>i+1)open.push(s.node.id)
-      instances[s.node.id]=s.instances
-      s.scale(i+1,util[s.node.id])
+      if (s.nextProbe > i + 1) open.push(s.node.id);
+      instances[s.node.id] = s.instances;
+      s.scale(i + 1, util[s.node.id]);
       s.busy = 0;
     }
     let rank = Math.ceil(0.95 * completed);
@@ -435,7 +583,10 @@ export function simulate(c: Config): Frame[] {
       util,
       queued,
       rejected,
-      down,instances,open,lost,
+      down,
+      instances,
+      open,
+      lost,
     });
   }
   return frames;

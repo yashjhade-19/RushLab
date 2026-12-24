@@ -12,11 +12,15 @@ import {
 import { templates } from "./model";
 import { validate, type Config } from "./engine";
 export type Workspace = { name: string; projects: Record<string, Config> };
-export const workspaceKey=(profile:string)=>profile==='Guest'?'rushlab.v2':'rushlab.v3.'+profile
-export function load(profile='Guest'): Workspace {
+export const workspaceKey = (profile: string) =>
+  profile === "Guest" ? "rushlab.v2" : "rushlab.v3." + profile;
+export function load(profile = "Guest"): Workspace {
   try {
-    const data = JSON.parse(localStorage.getItem(workspaceKey(profile)) || "null");
-    if (data?.projects?.[data.name]?.nodes) return {name:data.name,projects:{...templates,...data.projects}};
+    const data = JSON.parse(
+      localStorage.getItem(workspaceKey(profile)) || "null",
+    );
+    if (data?.projects?.[data.name]?.nodes)
+      return { name: data.name, projects: { ...templates, ...data.projects } };
   } catch {}
   return { name: "Flash sale", projects: templates };
 }

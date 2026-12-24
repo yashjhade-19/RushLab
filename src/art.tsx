@@ -1,5 +1,16 @@
 import {
-  Users,Route,Gauge,Globe2,ArrowLeftRight,RadioTower,Cpu,Copy,Split,Box,Cable,Unplug,
+  Users,
+  Route,
+  Gauge,
+  Globe2,
+  ArrowLeftRight,
+  RadioTower,
+  Cpu,
+  Copy,
+  Split,
+  Box,
+  Cable,
+  Unplug,
   Server,
   Database,
   Layers,
@@ -8,17 +19,83 @@ import {
 } from "lucide-react";
 import type { Block } from "./engine";
 export const meta = {
-  gateway:{title:"API gateway",icon:Route,color:"#7dbafa",cap:4000,help:"Routes incoming API requests to services, with a small processing delay."},
-  limiter:{title:"Rate limiter",icon:Gauge,color:"#ffaf50",cap:1200,help:"Rejects requests beyond its per-second allowance before they can overload the next service."},
-  cdn:{title:"CDN",icon:Globe2,color:"#85b0ff",cap:4500,help:"A content delivery network serves read hits near users and forwards writes and misses to the origin."},
-  proxy:{title:"Reverse proxy",icon:ArrowLeftRight,color:"#ae92ff",cap:4000,help:"Forwards requests across healthy destinations and skips offline nodes."},
-  broker:{title:"Event broker",icon:RadioTower,color:"#cd96ee",cap:1600,help:"Buffers a stream of jobs in order until workers can take them. Model a single Kafka-style partition here."},
-  worker:{title:"Worker",icon:Cpu,color:"#44e3ac",cap:1000,help:"Processes background jobs before writing results to storage."},
-  replica:{title:"Read replica",icon:Copy,color:"#6bd8de",cap:900,help:"Handles reads alongside a primary database. Writes and fallback reads reach the primary."},
-  shard:{title:"Database shard",icon:Split,color:"#feb66d",cap:900,help:"Stores one partition. Connect multiple shards to distribute requests evenly."},
-  storage:{title:"Object storage",icon:Box,color:"#cca6ff",cap:1200,help:"Stores objects such as files. Pair with a CDN to reduce origin requests."},
-  socket:{title:"WebSocket",icon:Cable,color:"#8fafef",cap:1400,help:"Processes messages. Each simulated request models one message, not an open connection."},
-  breaker:{title:"Circuit breaker",icon:Unplug,color:"#f59279",cap:2500,help:"After a downstream rejection, stops forwarding for two seconds, then probes the service again."},
+  gateway: {
+    title: "API gateway",
+    icon: Route,
+    color: "#7dbafa",
+    cap: 4000,
+    help: "Routes incoming API requests to services, with a small processing delay.",
+  },
+  limiter: {
+    title: "Rate limiter",
+    icon: Gauge,
+    color: "#ffaf50",
+    cap: 1200,
+    help: "Rejects requests beyond its per-second allowance before they can overload the next service.",
+  },
+  cdn: {
+    title: "CDN",
+    icon: Globe2,
+    color: "#85b0ff",
+    cap: 4500,
+    help: "A content delivery network serves read hits near users and forwards writes and misses to the origin.",
+  },
+  proxy: {
+    title: "Reverse proxy",
+    icon: ArrowLeftRight,
+    color: "#ae92ff",
+    cap: 4000,
+    help: "Forwards requests across healthy destinations and skips offline nodes.",
+  },
+  broker: {
+    title: "Event broker",
+    icon: RadioTower,
+    color: "#cd96ee",
+    cap: 1600,
+    help: "Buffers a stream of jobs in order until workers can take them. Model a single Kafka-style partition here.",
+  },
+  worker: {
+    title: "Worker",
+    icon: Cpu,
+    color: "#44e3ac",
+    cap: 1000,
+    help: "Processes background jobs before writing results to storage.",
+  },
+  replica: {
+    title: "Read replica",
+    icon: Copy,
+    color: "#6bd8de",
+    cap: 900,
+    help: "Handles reads alongside a primary database. Writes and fallback reads reach the primary.",
+  },
+  shard: {
+    title: "Database shard",
+    icon: Split,
+    color: "#feb66d",
+    cap: 900,
+    help: "Stores one partition. Connect multiple shards to distribute requests evenly.",
+  },
+  storage: {
+    title: "Object storage",
+    icon: Box,
+    color: "#cca6ff",
+    cap: 1200,
+    help: "Stores objects such as files. Pair with a CDN to reduce origin requests.",
+  },
+  socket: {
+    title: "WebSocket",
+    icon: Cable,
+    color: "#8fafef",
+    cap: 1400,
+    help: "Processes messages. Each simulated request models one message, not an open connection.",
+  },
+  breaker: {
+    title: "Circuit breaker",
+    icon: Unplug,
+    color: "#f59279",
+    cap: 2500,
+    help: "After a downstream rejection, stops forwarding for two seconds, then probes the service again.",
+  },
   users: {
     title: "Users",
     color: "#69aaff",
@@ -63,7 +140,7 @@ export const meta = {
   },
 };
 export function Art({ kind }: { kind: Block["kind"] }) {
-  const {color,icon:Glyph}=meta[kind];
+  const { color, icon: Glyph } = meta[kind];
   const plate = (y: number, d: number, slot = false) => (
     <g key={y} transform={"translate(0 " + y + ")"}>
       <path
@@ -106,11 +183,35 @@ export function Art({ kind }: { kind: Block["kind"] }) {
           <stop offset="1" stopColor="#2360cf" />
         </linearGradient>
       </defs>
-      {["gateway","limiter","cdn","proxy","broker","worker","replica","shard","storage","socket","breaker"].includes(kind)&&<>
-      {plate(59,10)}{plate(45,9)}
-      <rect x="23" y="8" width="54" height="50" rx="13" fill="#152232" stroke={color} strokeWidth="3"/>
-      <Glyph x={34} y={17} width={32} height={32} color={color}/>
-      </>}
+      {[
+        "gateway",
+        "limiter",
+        "cdn",
+        "proxy",
+        "broker",
+        "worker",
+        "replica",
+        "shard",
+        "storage",
+        "socket",
+        "breaker",
+      ].includes(kind) && (
+        <>
+          {plate(59, 10)}
+          {plate(45, 9)}
+          <rect
+            x="23"
+            y="8"
+            width="54"
+            height="50"
+            rx="13"
+            fill="#152232"
+            stroke={color}
+            strokeWidth="3"
+          />
+          <Glyph x={34} y={17} width={32} height={32} color={color} />
+        </>
+      )}
       {kind === "server" && (
         <>
           {[55, 39, 23].map((y) => plate(y, 13, true))}

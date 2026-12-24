@@ -307,7 +307,11 @@ export function Canvas({
                   sel === n.id || wire === n.id ? "picked" : "hoverbox"
                 }
               />
-              {n.scale&&!n.outage&&<text y="-68" fontSize="15" fill="#5de9bb" textAnchor="middle">{frames.at(-1)?.instances[n.id]??n.scale.min} instances</text>}
+              {n.scale && !n.outage && (
+                <text y="-68" fontSize="15" fill="#5de9bb" textAnchor="middle">
+                  {frames.at(-1)?.instances[n.id] ?? n.scale.min} instances
+                </text>
+              )}
               {n.outage && (
                 <g transform="translate(0,-76)">
                   <rect
@@ -357,21 +361,24 @@ export function Canvas({
               >
                 {offline
                   ? "Offline"
-                  : running&&frames.at(-1)?.open.includes(n.id)?"Open": (n.kind === "queue"||n.kind==="broker") && frames.length
-                    ? num(
-                        running
-                          ? frames.at(-1)!.queued[n.id]
-                          : Math.max(...frames.map((f) => f.queued[n.id])),
-                      ) + (running ? " waiting" : " peak queue")
-                    : n.kind === "users"
+                  : running && frames.at(-1)?.open.includes(n.id)
+                    ? "Open"
+                    : (n.kind === "queue" || n.kind === "broker") &&
+                        frames.length
                       ? num(
-                          (running ? frames.at(-1)!.incoming : c.rate) /
-                            nodes.filter((node) => node.kind === "users")
-                              .length,
-                        ) + " req/s"
-                      : frames.length
-                        ? Math.round(val) + "% " + (running ? "busy" : "peak")
-                        : num(n.capacity) + " req/s"}
+                          running
+                            ? frames.at(-1)!.queued[n.id]
+                            : Math.max(...frames.map((f) => f.queued[n.id])),
+                        ) + (running ? " waiting" : " peak queue")
+                      : n.kind === "users"
+                        ? num(
+                            (running ? frames.at(-1)!.incoming : c.rate) /
+                              nodes.filter((node) => node.kind === "users")
+                                .length,
+                          ) + " req/s"
+                        : frames.length
+                          ? Math.round(val) + "% " + (running ? "busy" : "peak")
+                          : num(n.capacity) + " req/s"}
               </text>
             </g>
           );

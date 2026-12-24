@@ -15,8 +15,9 @@ try {
   const btn = (s) => page.getByTitle(s, { exact: true }).first().click();
   const includes = async (s) =>
     assert.ok((await page.locator("body").innerText()).includes(s), s);
-  await page.evaluate(()=>document.fonts.ready)
-  if(process.env.RUSHLAB_SCREENSHOT)await page.screenshot({path:"RushLab.png",animations:"disabled"})
+  await page.evaluate(() => document.fonts.ready);
+  if (process.env.RUSHLAB_SCREENSHOT)
+    await page.screenshot({ path: "RushLab.png", animations: "disabled" });
   await click("Open studio");
   await includes("4.20");
   await click("Browse vs buy");
@@ -78,15 +79,13 @@ try {
   const design = page.waitForEvent("download");
   await click("Export design");
   const exported = await design;
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "design.json",
-      mimeType: "application/json",
-      buffer: await (
-        await import("node:fs/promises")
-      ).readFile(await exported.path()),
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "design.json",
+    mimeType: "application/json",
+    buffer: await (
+      await import("node:fs/promises")
+    ).readFile(await exported.path()),
+  });
   await page
     .locator(".project")
     .filter({ hasText: "Imported system" })
@@ -99,7 +98,7 @@ try {
   await includes("Add users");
   await btn("Close");
   for (const kind of ["Users", "API server", "Database"])
-    await page.locator(".palette").getByText(kind, {exact:true}).click();
+    await page.locator(".palette").getByText(kind, { exact: true }).click();
   await btn("Connect");
   for (const i of [0, 1, 1, 2]) await page.locator(".node").nth(i).click();
   await run();
@@ -116,74 +115,88 @@ try {
       width,
     );
   }
-  await page.setViewportSize({width:1440,height:900})
-  await btn("Home")
-  await page.getByLabel("Open RushBot").click()
-  await click("How do I start?")
-  await click("Try a guided example")
-  await click("Analyze my design")
-  await click("Apply trial and compare")
-  await includes("Compare runs")
-  await includes("1,650")
-  await btn("Close")
-  await btn("Generate")
-  await page.locator("textarea").fill("Photo gallery with 1,500 requests per second")
-  await includes("Media library")
-  await click("Create in studio")
-  await includes("Media library")
-  await btn("Planner")
-  await includes("2,400 req/s")
-  await click("Test capacity")
-  await page.getByText("Inspect target in a copy").waitFor({timeout:20000})
-  await btn("Costs")
-  const price=page.getByLabel("CDN hourly rate")
-  await price.fill("2")
-  await includes("over budget")
-  await page.reload()
-  assert.equal(await price.inputValue(),"2")
-  await btn("Share")
-  for(const label of ["PNG","SVG","Mermaid","JSON"]){
-    const d=page.waitForEvent("download")
-    await click(label)
-    const path=await (await d).path()
-    const data=await (await import('node:fs/promises')).readFile(path)
-    assert.ok(data.length>100)
-    if(label==="PNG")assert.equal(data.toString("ascii",1,4),"PNG")
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await btn("Home");
+  await page.getByLabel("Open RushBot").click();
+  await click("How do I start?");
+  await click("Try a guided example");
+  await click("Analyze my design");
+  await click("Apply trial and compare");
+  await includes("Compare runs");
+  await includes("1,650");
+  await btn("Close");
+  await btn("Generate");
+  await page
+    .locator("textarea")
+    .fill("Photo gallery with 1,500 requests per second");
+  await includes("Media library");
+  await click("Create in studio");
+  await includes("Media library");
+  await btn("Planner");
+  await includes("2,400 req/s");
+  await click("Test capacity");
+  await page.getByText("Inspect target in a copy").waitFor({ timeout: 20000 });
+  await btn("Costs");
+  const price = page.getByLabel("CDN hourly rate");
+  await price.fill("2");
+  await includes("over budget");
+  await page.reload();
+  assert.equal(await price.inputValue(), "2");
+  await btn("Share");
+  for (const label of ["PNG", "SVG", "Mermaid", "JSON"]) {
+    const d = page.waitForEvent("download");
+    await click(label);
+    const path = await (await d).path();
+    const data = await (await import("node:fs/promises")).readFile(path);
+    assert.ok(data.length > 100);
+    if (label === "PNG") assert.equal(data.toString("ascii", 1, 4), "PNG");
   }
-  const link=await page.getByLabel("Design URL").inputValue()
-  await btn("Close")
-  await page.goto(link)
-  await click("Open a copy")
-  await includes("Shared design")
-  await run()
-  await btn("History")
-  await click("Compare with current")
-  await includes("Compare runs")
-  await btn("Close")
-  await btn("Learn")
-  await click("95% of completed requests finish within 80 ms")
-  await click("Next question")
-  await includes("Which change helps a short burst")
-  await btn("Interview")
-  await click("Start interview")
-  await edit("1200")
-  await click("Submit design")
-  await includes("100/100")
-  await btn("Profile · Guest")
-  await page.getByLabel("Profile name").fill("New student")
-  await click("Create")
-  await btn("Studio")
-  await db()
-  assert.equal(await page.locator("input[type=number]").inputValue(),"800")
-  await btn("Close inspector")
-  await btn("Profile · New student")
-  await page.locator("dialog button").filter({hasText:"Guest"}).click()
-  await includes("Interview · Protect checkout")
-  for(const target of ["Home","Costs","Generate","Planner","Learn","Interview","Projects"]){
-    await btn(target)
-    await page.setViewportSize({width:360, height:800})
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360,target)
-    await page.setViewportSize({width:1280,height:800})
+  const link = await page.getByLabel("Design URL").inputValue();
+  await btn("Close");
+  await page.goto(link);
+  await click("Open a copy");
+  await includes("Shared design");
+  await run();
+  await btn("History");
+  await click("Compare with current");
+  await includes("Compare runs");
+  await btn("Close");
+  await btn("Learn");
+  await click("95% of completed requests finish within 80 ms");
+  await click("Next question");
+  await includes("Which change helps a short burst");
+  await btn("Interview");
+  await click("Start interview");
+  await edit("1200");
+  await click("Submit design");
+  await includes("100/100");
+  await btn("Profile · Guest");
+  await page.getByLabel("Profile name").fill("New student");
+  await click("Create");
+  await btn("Studio");
+  await db();
+  assert.equal(await page.locator("input[type=number]").inputValue(), "800");
+  await btn("Close inspector");
+  await btn("Profile · New student");
+  await page.locator("dialog button").filter({ hasText: "Guest" }).click();
+  await includes("Interview · Protect checkout");
+  for (const target of [
+    "Home",
+    "Costs",
+    "Generate",
+    "Planner",
+    "Learn",
+    "Interview",
+    "Projects",
+  ]) {
+    await btn(target);
+    await page.setViewportSize({ width: 360, height: 800 });
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      360,
+      target,
+    );
+    await page.setViewportSize({ width: 1280, height: 800 });
   }
   assert.deepEqual(errors, []);
   console.log("Browser smoke checks passed");

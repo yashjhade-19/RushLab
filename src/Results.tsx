@@ -359,7 +359,12 @@ function NodeReport({ run, name }: { run: Run; name: string }) {
                     {n.kind === "queue" &&
                       " · " + num(n.buffer ?? 3000) + " slots"}
                     {n.kind === "lb" && " · " + policies[n.policy ?? "round"]}
-                    {n.scale&&" · Pool "+Math.min(...frames.map(f=>f.instances[n.id]))+"–"+Math.max(...frames.map(f=>f.instances[n.id]))+" instances"}
+                    {n.scale &&
+                      " · Pool " +
+                        Math.min(...frames.map((f) => f.instances[n.id])) +
+                        "–" +
+                        Math.max(...frames.map((f) => f.instances[n.id])) +
+                        " instances"}
                     {n.outage &&
                       " · Out " + n.outage.start + "–" + n.outage.end + " s"}
                   </small>
@@ -393,7 +398,10 @@ export function Table({ runs, names }: { runs: Run[]; names: string[] }) {
     "Sent",
     "Completed",
     "Rejected",
-    "In flight at end","Network losses","Maximum pool size","Circuit open (sampled)",
+    "In flight at end",
+    "Network losses",
+    "Maximum pool size",
+    "Circuit open (sampled)",
   ];
   const cols = runs.map(({ c, frames }) => {
     const f = frames.at(-1)!;
@@ -401,7 +409,9 @@ export function Table({ runs, names }: { runs: Run[]; names: string[] }) {
       num(c.rate) + " req/s",
       c.pattern,
       c.reads + "% / " + (100 - c.reads) + "%",
-      c.nodes.some((n) => n.kind === "cache"||n.kind==="cdn") ? c.hit + "%" : "—",
+      c.nodes.some((n) => n.kind === "cache" || n.kind === "cdn")
+        ? c.hit + "%"
+        : "—",
       c.nodes.length,
       f.second + " s",
       ...summary(frames).map((v, i) =>
@@ -412,7 +422,10 @@ export function Table({ runs, names }: { runs: Run[]; names: string[] }) {
       num(f.sent),
       num(f.completed),
       num(f.failed),
-      num(pending(f)),num(f.lost),Math.max(...frames.map(x=>Math.max(...Object.values(x.instances)))),frames.filter(x=>x.open.length).length+" s",
+      num(pending(f)),
+      num(f.lost),
+      Math.max(...frames.map((x) => Math.max(...Object.values(x.instances)))),
+      frames.filter((x) => x.open.length).length + " s",
     ];
   });
   return (

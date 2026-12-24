@@ -33,9 +33,21 @@ export const initial: Config = {
     ["c", "d"],
   ],
 };
-function chain(kinds:Block['kind'][],overrides:Record<string,Partial<Block>>={},patch:Partial<Config>={}):Config{
-  const nodes=kinds.map((kind,i)=>({...block('step'+i,kind,80+i*780/(kinds.length-1),260),...overrides[kind]}))
-  return {...initial,nodes,edges:nodes.slice(1).map((n,i)=>[nodes[i].id,n.id]),...patch}
+function chain(
+  kinds: Block["kind"][],
+  overrides: Record<string, Partial<Block>> = {},
+  patch: Partial<Config> = {},
+): Config {
+  const nodes = kinds.map((kind, i) => ({
+    ...block("step" + i, kind, 80 + (i * 780) / (kinds.length - 1), 260),
+    ...overrides[kind],
+  }));
+  return {
+    ...initial,
+    nodes,
+    edges: nodes.slice(1).map((n, i) => [nodes[i].id, n.id]),
+    ...patch,
+  };
 }
 export const templates: Record<string, Config> = {
   "Flash sale": initial,
@@ -110,14 +122,72 @@ export const templates: Record<string, Config> = {
       ["c", "d"],
     ],
   },
-  "Auto scaling":chain(['users','gateway','server','db'],{server:{capacity:900,scale:{min:1,max:5,up:70,down:30,delay:2}},db:{capacity:3500}}),
-  "Gateway protection":chain(['users','limiter','gateway','server','db'],{limiter:{capacity:700}}),
-  "Media delivery":chain(['users','cdn','storage'],{},{rate:3400,pattern:'steady',reads:95}),
-  "Event stream":chain(['users','server','broker','worker','storage'],{server:{capacity:3000},broker:{buffer:3500}},{reads:0}),
-  "Read replicas":{...initial,pattern:'steady',rate:1000,nodes:[block('u','users',140,260),block('s','server',430,260),block('p','db',760,132),block('r','replica',760,390)],edges:[['u','s'],['s','p'],['s','r']]},
-  "Chat service":{...initial,nodes:[block('u','users',90,260),block('p','proxy',325,260),block('s','socket',555,260),block('a','shard',800,132,'Shard A'),block('b','shard',800,390,'Shard B')],edges:[['u','p'],['p','s'],['s','a'],['s','b']]},
-  "Circuit breaker":chain(['users','server','breaker','db'],{db:{outage:{start:9,end:17}}},{rate:700,pattern:'steady'}),
-  "Network lag":chain(['users','gateway','server','db'],{},{rate:600,pattern:'steady',network:{delayMs:350,loss:8,start:10,end:20}}),
+  "Auto scaling": chain(["users", "gateway", "server", "db"], {
+    server: {
+      capacity: 900,
+      scale: { min: 1, max: 5, up: 70, down: 30, delay: 2 },
+    },
+    db: { capacity: 3500 },
+  }),
+  "Gateway protection": chain(["users", "limiter", "gateway", "server", "db"], {
+    limiter: { capacity: 700 },
+  }),
+  "Media delivery": chain(
+    ["users", "cdn", "storage"],
+    {},
+    { rate: 3400, pattern: "steady", reads: 95 },
+  ),
+  "Event stream": chain(
+    ["users", "server", "broker", "worker", "storage"],
+    { server: { capacity: 3000 }, broker: { buffer: 3500 } },
+    { reads: 0 },
+  ),
+  "Read replicas": {
+    ...initial,
+    pattern: "steady",
+    rate: 1000,
+    nodes: [
+      block("u", "users", 140, 260),
+      block("s", "server", 430, 260),
+      block("p", "db", 760, 132),
+      block("r", "replica", 760, 390),
+    ],
+    edges: [
+      ["u", "s"],
+      ["s", "p"],
+      ["s", "r"],
+    ],
+  },
+  "Chat service": {
+    ...initial,
+    nodes: [
+      block("u", "users", 90, 260),
+      block("p", "proxy", 325, 260),
+      block("s", "socket", 555, 260),
+      block("a", "shard", 800, 132, "Shard A"),
+      block("b", "shard", 800, 390, "Shard B"),
+    ],
+    edges: [
+      ["u", "p"],
+      ["p", "s"],
+      ["s", "a"],
+      ["s", "b"],
+    ],
+  },
+  "Circuit breaker": chain(
+    ["users", "server", "breaker", "db"],
+    { db: { outage: { start: 9, end: 17 } } },
+    { rate: 700, pattern: "steady" },
+  ),
+  "Network lag": chain(
+    ["users", "gateway", "server", "db"],
+    {},
+    {
+      rate: 600,
+      pattern: "steady",
+      network: { delayMs: 350, loss: 8, start: 10, end: 20 },
+    },
+  ),
   "Blank canvas": { ...initial, nodes: [], edges: [] },
 };
 export const classes = [
@@ -126,7 +196,18 @@ export const classes = [
   "server",
   "cache",
   "queue",
-  "db","gateway","limiter","cdn","proxy","broker","worker","replica","shard","storage","socket","breaker"
+  "db",
+  "gateway",
+  "limiter",
+  "cdn",
+  "proxy",
+  "broker",
+  "worker",
+  "replica",
+  "shard",
+  "storage",
+  "socket",
+  "breaker",
 ] as const;
 export function summary(frames: Frame[]) {
   const end = frames.at(-1)!;
@@ -157,19 +238,23 @@ export function diagnosis(c: Config, f: Frame[]) {
       bottleneck.name +
       " had a scheduled outage. Check lost requests and the remaining servers’ capacity."
     );
-  if(f.at(-1)!.lost>0)return num(f.at(-1)!.lost)+" requests were lost on the network. Compare a run with no packet loss."
+  if (f.at(-1)!.lost > 0)
+    return (
+      num(f.at(-1)!.lost) +
+      " requests were lost on the network. Compare a run with no packet loss."
+    );
   const advice = {
-gateway:meta.gateway.help,
-limiter:meta.limiter.help,
-cdn:meta.cdn.help,
-proxy:meta.proxy.help,
-broker:meta.broker.help,
-worker:meta.worker.help,
-replica:meta.replica.help,
-shard:meta.shard.help,
-storage:meta.storage.help,
-socket:meta.socket.help,
-breaker:meta.breaker.help,
+    gateway: meta.gateway.help,
+    limiter: meta.limiter.help,
+    cdn: meta.cdn.help,
+    proxy: meta.proxy.help,
+    broker: meta.broker.help,
+    worker: meta.worker.help,
+    replica: meta.replica.help,
+    shard: meta.shard.help,
+    storage: meta.storage.help,
+    socket: meta.socket.help,
+    breaker: meta.breaker.help,
     users: "",
     lb: "Increase routing capacity.",
     server: "Add a parallel server or increase capacity.",

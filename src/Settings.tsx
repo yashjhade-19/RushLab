@@ -120,7 +120,8 @@ function Outage({
         </>
       ) : (
         <p>
-          Schedule downtime for this component and compare the result with a healthy run.
+          Schedule downtime for this component and compare the result with a
+          healthy run.
         </p>
       )}
     </div>
@@ -207,7 +208,21 @@ export function Settings({
         outage: { start, end },
       };
     });
-    edit({ ...(reset ? initial : {}),network:reset?undefined:c.network?{...c.network,start:Math.min(c.network.start,duration-1),end:Math.min(c.network.end,duration)}:undefined, duration, nodes, edges: c.edges });
+    edit({
+      ...(reset ? initial : {}),
+      network: reset
+        ? undefined
+        : c.network
+          ? {
+              ...c.network,
+              start: Math.min(c.network.start, duration - 1),
+              end: Math.min(c.network.end, duration),
+            }
+          : undefined,
+      duration,
+      nodes,
+      edges: c.edges,
+    });
   }
   const hit = (
     <Slider
@@ -263,8 +278,8 @@ export function Settings({
             />
           </label>
         )}
-        {(n.kind==="cache"||n.kind==="cdn")&&hit}
-        {(n.kind === "queue"||n.kind==="broker") && (
+        {(n.kind === "cache" || n.kind === "cdn") && hit}
+        {(n.kind === "queue" || n.kind === "broker") && (
           <>
             <label>
               Waiting jobs limit
@@ -277,11 +292,55 @@ export function Settings({
             <p>A full queue rejects new jobs. Set zero to disable waiting.</p>
           </>
         )}
-        {n.kind==='server'&&<div className="advanced"><label><input type="checkbox" checked={!!n.scale} onChange={e=>patch({scale:e.target.checked?{min:1,max:5,up:75,down:25,delay:2}:undefined})}/> Automatic scaling</label>
- {n.scale&&<>
- <p>Capacity is per instance. The pool adds or removes one instance after the configured delay.</p>
- {(['min','max','up','down','delay'] as const).map((field,i)=><label key={field}>{['Minimum instances','Maximum instances','Scale up at (%)','Scale down at (%)','Startup delay (s)'][i]}<NumberField min={field==='down'?0:1} value={n.scale![field]} onChange={v=>patch({scale:{...n.scale!,[field]:v}})}/></label>)}</>}</div>}
- {n.kind !== "users" && (
+        {n.kind === "server" && (
+          <div className="advanced">
+            <label>
+              <input
+                type="checkbox"
+                checked={!!n.scale}
+                onChange={(e) =>
+                  patch({
+                    scale: e.target.checked
+                      ? { min: 1, max: 5, up: 75, down: 25, delay: 2 }
+                      : undefined,
+                  })
+                }
+              />{" "}
+              Automatic scaling
+            </label>
+            {n.scale && (
+              <>
+                <p>
+                  Capacity is per instance. The pool adds or removes one
+                  instance after the configured delay.
+                </p>
+                {(["min", "max", "up", "down", "delay"] as const).map(
+                  (field, i) => (
+                    <label key={field}>
+                      {
+                        [
+                          "Minimum instances",
+                          "Maximum instances",
+                          "Scale up at (%)",
+                          "Scale down at (%)",
+                          "Startup delay (s)",
+                        ][i]
+                      }
+                      <NumberField
+                        min={field === "down" ? 0 : 1}
+                        value={n.scale![field]}
+                        onChange={(v) =>
+                          patch({ scale: { ...n.scale!, [field]: v } })
+                        }
+                      />
+                    </label>
+                  ),
+                )}
+              </>
+            )}
+          </div>
+        )}
+        {n.kind !== "users" && (
           <Outage
             duration={c.duration}
             outage={n.outage}
@@ -382,9 +441,43 @@ export function Settings({
         unit="%"
         onChange={(reads) => edit({ reads })}
       />
-      {c.nodes.some((n) => n.kind === "cache"||n.kind==="cdn") && hit}
- <div className="advanced"><label><input type="checkbox" checked={!!c.network} onChange={e=>edit({network:e.target.checked?{start:0,end:c.duration,loss:5,delayMs:200}:undefined})}/> Network fault</label>
- {c.network&&(['start','end','loss','delayMs'] as const).map((field,i)=><label key={field}>{['Start second','End second','Packet loss (%)','Added delay (ms)'][i]}<NumberField min={0} value={c.network![field]} onChange={v=>edit({network:{...c.network!,[field]:v}})}/></label>)}</div>
+      {c.nodes.some((n) => n.kind === "cache" || n.kind === "cdn") && hit}
+      <div className="advanced">
+        <label>
+          <input
+            type="checkbox"
+            checked={!!c.network}
+            onChange={(e) =>
+              edit({
+                network: e.target.checked
+                  ? { start: 0, end: c.duration, loss: 5, delayMs: 200 }
+                  : undefined,
+              })
+            }
+          />{" "}
+          Network fault
+        </label>
+        {c.network &&
+          (["start", "end", "loss", "delayMs"] as const).map((field, i) => (
+            <label key={field}>
+              {
+                [
+                  "Start second",
+                  "End second",
+                  "Packet loss (%)",
+                  "Added delay (ms)",
+                ][i]
+              }
+              <NumberField
+                min={0}
+                value={c.network![field]}
+                onChange={(v) =>
+                  edit({ network: { ...c.network!, [field]: v } })
+                }
+              />
+            </label>
+          ))}
+      </div>
     </aside>
   );
 }

@@ -30,12 +30,20 @@ import { Projects, load, workspaceKey } from "./Projects";
 import { Guide, Challenges, Experiment, PolicyLab } from "./Learn";
 import { tasks, grade } from "./labs";
 import "./studio.css";
-import {Side,Welcome,Profiles,fromHash,readLocal,keep} from './Shell'
-import {Planner} from './Planner'
-import {RushBot} from './RushBot'
-import {Share,SharedCopy,remember,HistoryList} from './Share'
-import {Countdown,Academy,Interview,submit,briefs,Brief,type Session} from './Academy'
-import {UserRound} from 'lucide-react'
+import { Side, Welcome, Profiles, fromHash, readLocal, keep } from "./Shell";
+import { Planner } from "./Planner";
+import { RushBot } from "./RushBot";
+import { Share, SharedCopy, remember, HistoryList } from "./Share";
+import {
+  Countdown,
+  Academy,
+  Interview,
+  submit,
+  briefs,
+  Brief,
+  type Session,
+} from "./Academy";
+import { UserRound } from "lucide-react";
 import "./v3.css";
 function start(c: Config): Run {
   return { c, frames: validate(c) ? [] : simulate(c) };
@@ -88,20 +96,28 @@ function Modal({
     </dialog>
   );
 }
-function App({profile,choose}:{profile:string;choose:(s:string)=>void}) {
-  const [page,view]=useState(fromHash)
-  const [incoming,receive]=useState(location.hash)
-  const [filter,search]=useState('')
-  const [session,exam]=useState<Session>()
-  const [score,mark]=useState<ReturnType<typeof submit>>()
-  const [w, setW] = useState(()=>load(profile)),
+function App({
+  profile,
+  choose,
+}: {
+  profile: string;
+  choose: (s: string) => void;
+}) {
+  const [page, view] = useState(fromHash);
+  const [incoming, receive] = useState(location.hash);
+  const [filter, search] = useState("");
+  const [session, exam] = useState<Session>();
+  const [score, mark] = useState<ReturnType<typeof submit>>();
+  const [w, setW] = useState(() => load(profile)),
     { name, projects } = w,
     c = projects[name];
   const [saved, save] = useState(true);
   const [history, H] = useState<Config[]>([]),
     [future, F] = useState<Config[]>([]);
   const [sel, pick] = useState(""),
-    [modal, open] = useState(incoming.startsWith("#design=")?"Shared design":""),
+    [modal, open] = useState(
+      incoming.startsWith("#design=") ? "Shared design" : "",
+    ),
     [key, rekey] = useState(0);
   const [run, R] = useState(() => start(c)),
     [prev, P] = useState<Run>(),
@@ -109,43 +125,51 @@ function App({profile,choose}:{profile:string;choose:(s:string)=>void}) {
   const [paused, pause] = useState(false),
     [speed, speedTo] = useState(5);
   const running = step > 0;
-  function go(p:string){
-    view(p)
-    if(p!=='Studio')exam(undefined)
-    if(location.hash!=='#'+p)location.hash=p
-    open('')
-    window.scrollTo(0,0)
+  function go(p: string) {
+    view(p);
+    if (p !== "Studio") exam(undefined);
+    if (location.hash !== "#" + p) location.hash = p;
+    open("");
+    window.scrollTo(0, 0);
   }
-  function close(){
-    open('')
-    if(location.hash.startsWith('#design='))go(page)
+  function close() {
+    open("");
+    if (location.hash.startsWith("#design=")) go(page);
   }
-  useEffect(()=>{
-    function follow(){
-      if(location.hash.startsWith('#design=')){receive(location.hash);open("Shared design");return}
-      view(fromHash())
-      if(fromHash()!=='Studio')exam(undefined)
-      window.scrollTo(0,0)
+  useEffect(() => {
+    function follow() {
+      if (location.hash.startsWith("#design=")) {
+        receive(location.hash);
+        open("Shared design");
+        return;
+      }
+      view(fromHash());
+      if (fromHash() !== "Studio") exam(undefined);
+      window.scrollTo(0, 0);
     }
-    window.addEventListener('hashchange',follow)
-    return ()=>window.removeEventListener('hashchange',follow)
-  },[])
-  function create(title:string,config:Config){
-    const titleBase=title.slice(0,36)
-    let next=titleBase, i=2
-    while(next in projects)next=titleBase+' '+i++
-    switchTo(next,config)
-    return next
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
+  function create(title: string, config: Config) {
+    const titleBase = title.slice(0, 36);
+    let next = titleBase,
+      i = 2;
+    while (next in projects) next = titleBase + " " + i++;
+    switchTo(next, config);
+    return next;
   }
-  function finish(){
-    if(!session||session.name!==name)return
-    mark(submit(profile,session.index,c))
-    exam(undefined)
-    S(0)
-    go('Interview')
+  function finish() {
+    if (!session || session.name !== name) return;
+    mark(submit(profile, session.index, c));
+    exam(undefined);
+    S(0);
+    go("Interview");
   }
-  function compare(other:Config,next:Config){
-    P(start(other));R(start(next));S(0);open('Compare runs')
+  function compare(other: Config, next: Config) {
+    P(start(other));
+    R(start(next));
+    S(0);
+    open("Compare runs");
   }
   function seek(i: number) {
     S(i);
@@ -163,15 +187,15 @@ function App({profile,choose}:{profile:string;choose:(s:string)=>void}) {
     } catch {
       save(false);
     }
-  }, [w,profile]);
+  }, [w, profile]);
   useEffect(() => {
-    if (!running || paused || modal || page!=="Studio") return;
+    if (!running || paused || modal || page !== "Studio") return;
     const t = setInterval(
       () => S((s) => (s >= run.frames.length ? 0 : s + 1)),
       1000 / speed,
     );
     return () => clearInterval(t);
-  }, [running, run, paused, speed, modal,page]);
+  }, [running, run, paused, speed, modal, page]);
   function set(next: Config) {
     S(0);
     setW({ name, projects: { ...projects, [name]: next } });
@@ -182,9 +206,9 @@ function App({profile,choose}:{profile:string;choose:(s:string)=>void}) {
     set(next);
   }
   function switchTo(next: string, config = projects[next], remove?: string) {
-    go("Studio")
-    search("")
-    if(next!==name)exam(undefined)
+    go("Studio");
+    search("");
+    if (next !== name) exam(undefined);
     if (next === name && config === c) {
       open("");
       return;
@@ -223,9 +247,9 @@ function App({profile,choose}:{profile:string;choose:(s:string)=>void}) {
       return;
     }
     if (run.frames.length) P(run);
-    const next=start(c)
+    const next = start(c);
     R(next);
-    if(!remember(profile,name,c,next.frames.at(-1)!))save(false)
+    if (!remember(profile, name, c, next.frames.at(-1)!)) save(false);
     pause(false);
     S(1);
     pick("");
@@ -235,216 +259,324 @@ function App({profile,choose}:{profile:string;choose:(s:string)=>void}) {
   const passed =
     task && last && !running && !dirty && grade(task, c, last).passed;
   const now = visible.frames.at(-1);
-  const nav={go,open,profile,page}
-  const studio=page==="Studio"
+  const nav = { go, open, profile, page };
+  const studio = page === "Studio";
   return (
     <>
       <div className="shell">
-      <Side {...nav}/>
-      <div className={studio?'studio':'dashboard'}>
-      <header>
-        <button className="brand" onClick={()=>go("Home")} aria-label="RushLab home">
-          <svg viewBox="0 0 38 32">
-            <path
-              fill="currentColor"
-              d="M0 28L12 4h7L7 28zm11 0L23 4h7L18 28zm11 0 8-16h7l-8 16z"
-            />
-          </svg>
-          RushLab
-        </button>
-        {studio?<><i />
-        <button className="project" onClick={() => open("Workspaces")}>
-          <Folder />
-          <span>{name}</span>
-          <ChevronDown />
-        </button>
-        <div className="space" />
-        <span className="saved">
-          <CloudCheck />
-          {saved ? "Saved locally" : "Session only"}
-        </span>
-        <i />
-        <button
-          className="guide"
-          aria-label="Guide"
-          onClick={() => open("Quick guide")}
-        >
-          <BookOpen />
-          <span>Guide</span>
-        </button>
-        <button className="primary" onClick={play}>
-          {running ? (
-            <Square fill="currentColor" />
-          ) : (
-            <Play fill="currentColor" />
-          )}
-          {running ? "Finish run" : "Run simulation"}
-        </button>
-      </>:<>
-        <div className="space"/>
-        {page!=="Home"&&<button className="project" onClick={()=>open("Workspaces")}><Folder/><span>{name}</span><ChevronDown/></button>}
-        <button onClick={()=>open("Profiles")} className="profile"><UserRound/>{profile}</button>
-      </>}
-      </header>
-      {studio?<><main>
-        <aside className="library">
-          <h3>
-            <Boxes />
-            Components
-          </h3>
-          <p>Drag onto the canvas</p>
-          <input type="search" aria-label="Find components" value={filter} placeholder="Find components" onChange={e=>search(e.target.value)}/>
-          <div className="palette">
-            {classes.filter(k=>meta[k].title.toLowerCase().includes(filter.trim().toLowerCase())).map((kind) => {
-              const { icon: Icon, title, color } = meta[kind];
-              return (
-                <button
-                  key={kind}
-                  disabled={c.nodes.length >= 64}
-                  draggable
-                  onDragStart={(e) =>
-                    e.dataTransfer.setData("application/rush", kind)
-                  }
-                  onClick={() => add(kind)}
-                >
-                  <span style={{ color, background: color + "19" }}>
-                    <Icon />
-                  </span>
-                  {title}
-                  <div className="space" />
-                  <GripVertical />
+        <Side {...nav} />
+        <div className={studio ? "studio" : "dashboard"}>
+          <header>
+            <button
+              className="brand"
+              onClick={() => go("Home")}
+              aria-label="RushLab home"
+            >
+              <svg viewBox="0 0 38 32">
+                <path
+                  fill="currentColor"
+                  d="M0 28L12 4h7L7 28zm11 0L23 4h7L18 28zm11 0 8-16h7l-8 16z"
+                />
+              </svg>
+              RushLab
+            </button>
+            {studio ? (
+              <>
+                <i />
+                <button className="project" onClick={() => open("Workspaces")}>
+                  <Folder />
+                  <span>{name}</span>
+                  <ChevronDown />
                 </button>
-              );
-            })}
-          </div>
-          <hr />
-          <div className="learning">
-            <div className="eyebrow">Practice</div>
-            <button onClick={() => open("Browse vs buy")}>
-              <FlaskConical />
-              Browse vs buy
-              <div className="space" />
-              <ChevronRight />
-            </button>
-            <button onClick={() => open("Challenges")}>
-              <Trophy />
-              Challenges
-              <div className="space" />
-              <ChevronRight />
-            </button>
-          </div>
-        </aside>
-        <div className="surface">
-          <Canvas
-            key={key}
-            c={c}
-            change={change}
-            pick={pick}
-            sel={sel}
-            frames={dirty ? [] : visible.frames}
-            paused={paused}
-            running={running}
-            undo={
-              history.length
-                ? () => {
-                    F([...future, c]);
-                    set(history.at(-1)!);
-                    H(history.slice(0, -1));
-                  }
-                : undefined
-            }
-            redo={
-              future.length
-                ? () => {
-                    H([...history, c]);
-                    set(future.at(-1)!);
-                    F(future.slice(0, -1));
-                  }
-                : undefined
-            }
-          />
-          {task && (
-            <button className="mission" onClick={() => open("Challenges")}>
-              <Trophy />
-              {passed ? "Challenge passed" : "View targets"}
-            </button>
-          )}
-          {now && !dirty && (
-            <div className="replay floating">
-              <button
-                title={
-                  running && !paused ? "Pause" : running ? "Resume" : "Replay"
-                }
-                onClick={() => {
-                  if (!running) {
-                    S(1);
-                    pause(false);
-                  } else pause(!paused);
-                }}
-              >
-                {running && !paused ? (
-                  <Pause />
-                ) : running ? (
-                  <Play />
-                ) : (
-                  <RotateCcw />
+                <div className="space" />
+                <span className="saved">
+                  <CloudCheck />
+                  {saved ? "Saved locally" : "Session only"}
+                </span>
+                <i />
+                <button
+                  className="guide"
+                  aria-label="Guide"
+                  onClick={() => open("Quick guide")}
+                >
+                  <BookOpen />
+                  <span>Guide</span>
+                </button>
+                <button className="primary" onClick={play}>
+                  {running ? (
+                    <Square fill="currentColor" />
+                  ) : (
+                    <Play fill="currentColor" />
+                  )}
+                  {running ? "Finish run" : "Run simulation"}
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="space" />
+                {page !== "Home" && (
+                  <button
+                    className="project"
+                    onClick={() => open("Workspaces")}
+                  >
+                    <Folder />
+                    <span>{name}</span>
+                    <ChevronDown />
+                  </button>
                 )}
-              </button>
-              <span className="mono">{now.second}s</span>
-              <input
-                type="range"
-                min="1"
-                max={c.duration}
-                value={now.second}
-                aria-label="Replay second"
-                onChange={(e) => seek(+e.target.value)}
+                <button onClick={() => open("Profiles")} className="profile">
+                  <UserRound />
+                  {profile}
+                </button>
+              </>
+            )}
+          </header>
+          {studio ? (
+            <>
+              <main>
+                <aside className="library">
+                  <h3>
+                    <Boxes />
+                    Components
+                  </h3>
+                  <p>Drag onto the canvas</p>
+                  <input
+                    type="search"
+                    aria-label="Find components"
+                    value={filter}
+                    placeholder="Find components"
+                    onChange={(e) => search(e.target.value)}
+                  />
+                  <div className="palette">
+                    {classes
+                      .filter((k) =>
+                        meta[k].title
+                          .toLowerCase()
+                          .includes(filter.trim().toLowerCase()),
+                      )
+                      .map((kind) => {
+                        const { icon: Icon, title, color } = meta[kind];
+                        return (
+                          <button
+                            key={kind}
+                            disabled={c.nodes.length >= 64}
+                            draggable
+                            onDragStart={(e) =>
+                              e.dataTransfer.setData("application/rush", kind)
+                            }
+                            onClick={() => add(kind)}
+                          >
+                            <span style={{ color, background: color + "19" }}>
+                              <Icon />
+                            </span>
+                            {title}
+                            <div className="space" />
+                            <GripVertical />
+                          </button>
+                        );
+                      })}
+                  </div>
+                  <hr />
+                  <div className="learning">
+                    <div className="eyebrow">Practice</div>
+                    <button onClick={() => open("Browse vs buy")}>
+                      <FlaskConical />
+                      Browse vs buy
+                      <div className="space" />
+                      <ChevronRight />
+                    </button>
+                    <button onClick={() => open("Challenges")}>
+                      <Trophy />
+                      Challenges
+                      <div className="space" />
+                      <ChevronRight />
+                    </button>
+                  </div>
+                </aside>
+                <div className="surface">
+                  <Canvas
+                    key={key}
+                    c={c}
+                    change={change}
+                    pick={pick}
+                    sel={sel}
+                    frames={dirty ? [] : visible.frames}
+                    paused={paused}
+                    running={running}
+                    undo={
+                      history.length
+                        ? () => {
+                            F([...future, c]);
+                            set(history.at(-1)!);
+                            H(history.slice(0, -1));
+                          }
+                        : undefined
+                    }
+                    redo={
+                      future.length
+                        ? () => {
+                            H([...history, c]);
+                            set(future.at(-1)!);
+                            F(future.slice(0, -1));
+                          }
+                        : undefined
+                    }
+                  />
+                  {task && (
+                    <button
+                      className="mission"
+                      onClick={() => open("Challenges")}
+                    >
+                      <Trophy />
+                      {passed ? "Challenge passed" : "View targets"}
+                    </button>
+                  )}
+                  {now && !dirty && (
+                    <div className="replay floating">
+                      <button
+                        title={
+                          running && !paused
+                            ? "Pause"
+                            : running
+                              ? "Resume"
+                              : "Replay"
+                        }
+                        onClick={() => {
+                          if (!running) {
+                            S(1);
+                            pause(false);
+                          } else pause(!paused);
+                        }}
+                      >
+                        {running && !paused ? (
+                          <Pause />
+                        ) : running ? (
+                          <Play />
+                        ) : (
+                          <RotateCcw />
+                        )}
+                      </button>
+                      <span className="mono">{now.second}s</span>
+                      <input
+                        type="range"
+                        min="1"
+                        max={c.duration}
+                        value={now.second}
+                        aria-label="Replay second"
+                        onChange={(e) => seek(+e.target.value)}
+                      />
+                      <button
+                        title="Playback speed"
+                        onClick={() =>
+                          speedTo(speed === 5 ? 10 : speed === 10 ? 1 : 5)
+                        }
+                      >
+                        {speed}×
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <Settings
+                  c={c}
+                  benchmark={() => open("Routing experiment")}
+                  edit={(v) => change({ ...c, ...v })}
+                  n={n}
+                  close={() => pick("")}
+                />
+              </main>
+              <Results
+                run={visible}
+                paused={paused}
+                inspect={dirty || running ? undefined : seek}
+                running={running}
+                dirty={dirty && !!last}
+                open={open}
+                compare={!!prev}
               />
-              <button
-                title="Playback speed"
-                onClick={() => speedTo(speed === 5 ? 10 : speed === 10 ? 1 : 5)}
-              >
-                {speed}×
-              </button>
+            </>
+          ) : (
+            <div key={page} className="page">
+              {["Home", "Projects"].includes(page) && (
+                <Welcome {...nav} {...w} create={create} visit={switchTo} />
+              )}
+              {["Planner", "Costs", "Generate"].includes(page) && (
+                <Planner {...nav} name={name} c={c} create={create} />
+              )}
+              {page === "Learn" && <Academy create={create} open={open} />}
+              {page === "Interview" && (
+                <Interview
+                  profile={profile}
+                  score={score}
+                  begin={(index) => {
+                    const brief = briefs[index];
+                    const next = create(
+                      "Interview · " + brief.title,
+                      templates[brief.base],
+                    );
+                    exam({ name: next, index, end: Date.now() + 300000 });
+                  }}
+                />
+              )}
             </div>
           )}
         </div>
-        <Settings
-          c={c}
-          benchmark={() => open("Routing experiment")}
-          edit={(v) => change({ ...c, ...v })}
-          n={n}
-          close={() => pick("")}
+      </div>
+      {session && (
+        <Countdown
+          session={session}
+          finish={finish}
+          show={() => open("Interview brief")}
         />
-      </main>
-      <Results
-        run={visible}
-        paused={paused}
-        inspect={dirty || running ? undefined : seek}
-        running={running}
-        dirty={dirty && !!last}
-        open={open}
-        compare={!!prev}
+      )}
+      <RushBot
+        name={name}
+        c={c}
+        n={studio ? n : undefined}
+        go={go}
+        create={create}
+        share={() => open("Share design")}
+        apply={(next) => {
+          go("Studio");
+          change(next);
+          compare(c, next);
+        }}
       />
-      </>:<div key={page} className="page">
-      {["Home","Projects"].includes(page)&&<Welcome {...nav} {...w} create={create} visit={switchTo}/>}
-      {["Planner","Costs","Generate"].includes(page)&&<Planner {...nav} name={name} c={c} create={create}/>}
-      {page==="Learn"&&<Academy create={create} open={open}/>}
-      {page==="Interview"&&<Interview profile={profile} score={score} begin={index=>{
-        const brief=briefs[index]
-        const next=create('Interview · '+brief.title,templates[brief.base])
-        exam({name:next,index,end:Date.now()+300000})
-      }}/>}
-      </div>}
-      </div></div>
-      {session&&<Countdown session={session} finish={finish} show={()=>open("Interview brief")}/>}
-      <RushBot name={name} c={c} n={studio?n:undefined} go={go} create={create} share={()=>open("Share design")} apply={next=>{go("Studio");change(next);compare(c,next)}}/>
       {modal && (
         <Modal title={modal} close={close}>
-          {modal==="Interview brief"&&session&&<Brief index={session.index}/>}
-          {modal==="Profiles"&&<Profiles profile={profile} choose={p=>{close();choose(p)}}/>}
-          {modal==="Shared design"&&<SharedCopy hash={incoming} create={create} close={close}/>}
-          {modal==="Run history"&&<HistoryList profile={profile} c={c} create={create} compare={other=>compare(other,c)}/>}
-          {modal==="Share design"&&<Share c={c} name={name} report={()=>{S(0);R(start(c));open("Run details")}}/>}
+          {modal === "Interview brief" && session && (
+            <Brief index={session.index} />
+          )}
+          {modal === "Profiles" && (
+            <Profiles
+              profile={profile}
+              choose={(p) => {
+                close();
+                choose(p);
+              }}
+            />
+          )}
+          {modal === "Shared design" && (
+            <SharedCopy hash={incoming} create={create} close={close} />
+          )}
+          {modal === "Run history" && (
+            <HistoryList
+              profile={profile}
+              c={c}
+              create={create}
+              compare={(other) => compare(other, c)}
+            />
+          )}
+          {modal === "Share design" && (
+            <Share
+              c={c}
+              name={name}
+              report={() => {
+                S(0);
+                R(start(c));
+                open("Run details");
+              }}
+            />
+          )}
           {modal === "Workspaces" && (
             <Projects
               w={w}
@@ -502,8 +634,17 @@ function App({profile,choose}:{profile:string;choose:(s:string)=>void}) {
     </>
   );
 }
-function Root(){
- const [profile,pick]=useState(()=>readLocal('rushlab.profile','Guest'))
- return <App key={profile} profile={profile} choose={p=>{keep('rushlab.profile',p);pick(p)}}/>
+function Root() {
+  const [profile, pick] = useState(() => readLocal("rushlab.profile", "Guest"));
+  return (
+    <App
+      key={profile}
+      profile={profile}
+      choose={(p) => {
+        keep("rushlab.profile", p);
+        pick(p);
+      }}
+    />
+  );
 }
 createRoot(document.getElementById("root")!).render(<Root />);
