@@ -96,7 +96,7 @@ try {
   await includes("Add users");
   await btn("Close");
   for (const kind of ["Users", "API server", "Database"])
-    await page.locator(".palette").getByText(kind).click();
+    await page.locator(".palette").getByText(kind, {exact:true}).click();
   await btn("Connect");
   for (const i of [0, 1, 1, 2]) await page.locator(".node").nth(i).click();
   await run();
