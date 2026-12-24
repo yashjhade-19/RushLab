@@ -1,18 +1,25 @@
 name: Publish RushLab to GitHub Pages
+
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+concurrency:
+  group: rushlab-pages
+  cancel-in-progress: false
+
 jobs:
-  publish:
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+  build:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[deploy] '))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -20,9 +27,58 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - id: page
+        run: echo "digest=$(sha256sum dist/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+    outputs:
+      digest: ${{ steps.page.outputs.digest }}
+
+  publish:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - id: deploy
         uses: actions/deploy-pages@v4
+    outputs:
+      url: ${{ steps.deploy.outputs.page_url }}
+
+  live-check:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    env:
+      TEST_URL: ${{ needs.publish.outputs.url }}
+      EXPECTED: ${{ needs.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm the public URL serves this build
+        run: |
+          for attempt in {1..15}; do
+            if curl -fsSL --max-time 20 "${TEST_URL}?release=${GITHUB_SHA}" -o "$RUNNER_TEMP/live.html" &&
+              echo "$EXPECTED  $RUNNER_TEMP/live.html" | sha256sum --check; then
+              echo "Verified $TEST_URL"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run smoke

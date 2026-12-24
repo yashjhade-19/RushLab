@@ -86,7 +86,7 @@ The last check runs the standalone HTML from disk with network access disabled. 
 
 Run `docker compose up --build` in this directory. Open http://localhost:3000. Stop it with `docker compose down`. Docker serves the shipped RushLab.html via Nginx. Run `npm run release` first after editing source. If port 3000 is busy, change the host-side number in compose.yaml.
 
-The app can also run on any static host. Upload the contents of dist after a build. Two GitHub workflows are included. Verify runs on pushes and pull requests. Publishing requires an explicit manual run after configuring GitHub Pages to use GitHub Actions. No private data, credentials, or browser storage are included in the deployment. Public hosting can expose the source and examples.
+The app can also run on any static host. Upload the contents of dist after a build. Two GitHub workflows are included. Verify runs on pushes and pull requests. To publish, set the GitHub Pages source to GitHub Actions. Run **Publish RushLab to GitHub Pages** manually on main or start a release commit message on main with `[deploy] ` including the space. The workflow checks the published file against the build and runs the browser tests on the public URL. No private data, credentials, or browser storage are included in the deployment. Public hosting can expose the source and examples.
 
 ## Technical references
 
