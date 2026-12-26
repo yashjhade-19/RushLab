@@ -8,7 +8,7 @@ RushLab is an interactive system design lab. Draw how requests travel through a 
 
 ## Sign in or explore as a guest
 
-[Open the account site](https://rushlab.friendlybroom128.chatgpt.site/) to register with a username, email and password, or log in to an existing account. Passwords are stored as salted PBKDF2 hashes and are never saved as readable text. Signed-in projects, run history, practice scores and rate overrides sync to the account workspace.
+The [GitHub Pages preview](https://yashjhade-19.github.io/RushLab/) shows the RushLab login and registration forms. GitHub Pages is static, so account creation and sign-in need the Node server. Run `npm run dev` locally, or deploy the Node server with persistent storage for live accounts. Passwords are stored as salted PBKDF2 hashes, never as readable text. Signed-in projects, run history, practice scores and rate overrides sync to the account workspace.
 
 - **Continue as guest** uses the current browser only. Guest profiles stay local to that browser and are not automatically transferred to an account.
 - **Move a project** by exporting it as JSON from the guest workspace, then importing it after signing in. Each site or local file has separate browser storage.
