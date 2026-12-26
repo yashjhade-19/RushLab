@@ -59,9 +59,9 @@ A workspace collection has a current name and a map of designs. A design contain
 
 ## Account boundaries
 
-GitHub Pages and the downloadable file serve a public guest experience with a link to the account site. The account site serves a copy of the client and a same-origin Worker. Sign-in and sign-out use the platform’s top-level identity flow. Each DB row belongs to one authenticated Sites user ID. The display name is a label and may be shared by unrelated accounts.
+The guest app stores workspaces in browser storage. Account registration and login are handled by the same-origin Worker on the account site. The account table stores a unique email, username, a random salt and a PBKDF2 password hash; it never stores the readable password. A successful login creates a random session token. The browser receives it in a Secure, HTTP-only, SameSite=Strict cookie, while D1 stores only a SHA-256 digest of that token. The Worker uses the account ID as the workspace owner, so users cannot read or update another account's workspace.
 
-The Worker reads or writes only the row for the signed-in user. Registration inserts a new row once. Updates require same-origin JSON requests, the workspace header and the last synced revision. The Worker checks the revision in the update query. A stale tab receives a conflict instead of replacing newer changes. The client groups rapid edits into one save. The server limits each workspace request to 1 MB. Account data stays in memory in the browser. Guest storage and the launcher position are device-local.
+Workspace updates require same-origin JSON requests, the workspace header and the last synced revision. The Worker checks the revision in the update query. A stale tab receives a conflict instead of replacing newer changes. The client groups rapid edits into one save. Each workspace request is limited to 1 MB.
 
 ## Source map
 
