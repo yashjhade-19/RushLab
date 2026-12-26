@@ -59,10 +59,11 @@ A workspace collection has a current name and a map of designs. A design contain
 
 ## Account boundaries
 
-The guest app stores workspaces in browser storage. Account registration and login are handled by the same-origin Worker on the account site. The account table stores a unique email, username, a random salt and a PBKDF2 password hash; it never stores the readable password. A successful login creates a random session token. The browser receives it in a Secure, HTTP-only, SameSite=Strict cookie, while D1 stores only a SHA-256 digest of that token. The Worker uses the account ID as the workspace owner, so users cannot read or update another account's workspace.
+The guest app stores workspaces in browser storage. The Node account API runs on the same origin as the app in local and full-server deployments. The account table stores a unique email, username, random salt and PBKDF2 password hash; it does not store the readable password. A successful login creates a random session token. The browser receives it in a Secure, HTTP-only, SameSite=Strict cookie, while the database stores only a SHA-256 digest of the token. The account ID owns the workspace row.
 
-Workspace updates require same-origin JSON requests, the workspace header and the last synced revision. The Worker checks the revision in the update query. A stale tab receives a conflict instead of replacing newer changes. The client groups rapid edits into one save. Each workspace request is limited to 1 MB.
+Workspace updates require same-origin JSON requests, the workspace header and the last synced revision. The server checks the revision in the update query. A stale tab receives a conflict instead of replacing newer changes. The client groups rapid edits into one save. Each workspace request is limited to 1 MB.
 
+The Pages build is static and guest-only. The Node server serves the production build and account API together. Live account storage requires persistent server storage; local SQLite files are ignored by Git.
 ## Source map
 
 | File | Responsibility |
