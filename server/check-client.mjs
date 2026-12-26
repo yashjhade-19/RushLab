@@ -33,6 +33,7 @@ try {
   await page.getByLabel("Email").fill("sam@example.com");
   await page.getByLabel("Password").fill("correct horse battery staple");
   await click("Create account");
+  try { await page.getByText("Open studio", { exact: true }).waitFor(); } catch { throw Error("Account did not enter the app: " + await page.locator(".accessPanel").innerText()); }
   await click("Open studio");
   await page.locator('.node[aria-label="Database"]').click();
   const capacity = page.locator("input[type=number]");
