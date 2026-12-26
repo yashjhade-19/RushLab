@@ -47,7 +47,7 @@ try {
   await click("Log in");
   await page.getByLabel("Email").fill("sam@example.com");
   await page.getByLabel("Password").fill("correct horse battery staple");
-  await click("Log in");
+  await page.locator("form .primary").click();
   await click("Open studio");
   await page.locator('.node[aria-label="Database"]').click();
   assert.equal(await page.locator("input[type=number]").inputValue(), "1400");
