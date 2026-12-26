@@ -4,13 +4,15 @@
   "description": "Interactive architecture simulator with capacity planning, failure drills and interview practice",
   "scripts": {
     "test": "vitest run && node --test server/check.mjs",
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "smoke": "node smoke.mjs",
     "release": "npm run build && node -e \"require('node:fs').copyFileSync('dist/index.html','RushLab.html')\"",
     "build:site": "npm run build && node server/build.mjs",
-    "test:accounts": "node server/build.mjs && node server/check-client.mjs"
+    "test:accounts": "node server/build.mjs && node server/check-client.mjs && node server/node-check.mjs",
+    "start": "node server/node.mjs",
+    "dev:vite": "vite --host 127.0.0.1"
   },
   "keywords": [],
   "author": "",

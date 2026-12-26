@@ -59,10 +59,11 @@ A workspace collection has a current name and a map of designs. A design contain
 
 ## Account boundaries
 
-GitHub Pages and the downloadable file serve a public guest experience with a link to the account site. The account site serves a copy of the client and a same-origin Worker. Sign-in and sign-out use the platform’s top-level identity flow. Each DB row belongs to one authenticated Sites user ID. The display name is a label and may be shared by unrelated accounts.
+The guest app stores workspaces in browser storage. The Node account API runs on the same origin as the app in local and full-server deployments. The account table stores a unique email, username, random salt and PBKDF2 password hash; it does not store the readable password. A successful login creates a random session token. The browser receives it in a Secure, HTTP-only, SameSite=Strict cookie, while the database stores only a SHA-256 digest of the token. The account ID owns the workspace row.
 
-The Worker reads or writes only the row for the signed-in user. Registration inserts a new row once. Updates require same-origin JSON requests, the workspace header and the last synced revision. The Worker checks the revision in the update query. A stale tab receives a conflict instead of replacing newer changes. The client groups rapid edits into one save. The server limits each workspace request to 1 MB. Account data stays in memory in the browser. Guest storage and the launcher position are device-local.
+Workspace updates require same-origin JSON requests, the workspace header and the last synced revision. The server checks the revision in the update query. A stale tab receives a conflict instead of replacing newer changes. The client groups rapid edits into one save. Each workspace request is limited to 1 MB.
 
+The Pages build is static and guest-only. The Node server serves the production build and account API together. Live account storage requires persistent server storage; local SQLite files are ignored by Git.
 ## Source map
 
 | File | Responsibility |
