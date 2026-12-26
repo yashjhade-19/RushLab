@@ -105,11 +105,11 @@ Run `docker compose up --build` in this directory. Open http://localhost:3000. S
 
 The app can also run on any static host. Upload the contents of dist after a build. Two GitHub workflows are included. Verify runs on pushes and pull requests. To publish, set the GitHub Pages source to GitHub Actions. Run **Publish RushLab to GitHub Pages** manually on main or start a release commit message on main with `[deploy] ` including the space. The workflow checks the published file against the build and runs the browser tests on the public URL. No private data, credentials, or browser storage are included in the deployment. Public hosting can expose the source and examples.
 
-### Account hosting
+### Run accounts locally and deploy
 
-The account site serves the client and same-origin Worker. The Worker verifies the RushLab session cookie and stores account workspaces in D1. Passwords are salted PBKDF2-HMAC-SHA-256 hashes using 600,000 iterations. The session cookie is HTTP-only, Secure and SameSite=Strict.
+The account form and API run together with `npm run dev` on Node.js 24. Local account data is stored in the ignored `data/rushlab.sqlite` file. To serve a production build with the Node API, run `npm run build` and then `npm start`.
 
-Run `npm run build:site` to generate the Worker at `dist/server/index.js` and copy the D1 migrations to `dist/drizzle`. Apply both SQL migrations to the account database before deploying the updated Worker. The static GitHub Pages workflow only deploys the guest app; it does not deploy the account Worker.
+The GitHub Pages and standalone builds remain guest-only because those static hosts cannot run the Node API. For live accounts, deploy the Node app to a host that runs Node and keeps the SQLite file on persistent storage, or configure a persistent SQL database. The API uses salted PBKDF2 password hashes and HTTP-only session cookies. Email verification, password reset and automated login throttling are not included in this college-project version.
 ## Technical references
 
 - [Simulation and algorithms](ENGINE.md)
