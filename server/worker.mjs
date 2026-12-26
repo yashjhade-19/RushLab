@@ -1,4 +1,4 @@
-// Supports RushLab email/password sessions and the existing hosted identity while migrating.
+// RushLab email/password sessions and account-scoped workspaces.
 const html = "__RUSHLAB_HTML__";
 const limit = 1000000;
 const sessionSeconds = 60 * 60 * 24 * 30;
@@ -23,8 +23,6 @@ function cookie(request, name) {
   return (request.headers.get("Cookie") || "").split(";").map(x=>x.trim()).find(x=>x.startsWith(name+"="))?.slice(name.length+1);
 }
 async function currentUser(request, db) {
-  const legacy = request.headers.get("oai-authenticated-user-id");
-  if (legacy) return { id: legacy };
   const token = cookie(request, "rushlab_session");
   if (!token) return null;
   const row = await db.prepare("SELECT a.id,a.username,a.email FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at > ?")
