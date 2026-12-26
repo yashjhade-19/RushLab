@@ -8,11 +8,11 @@ RushLab is an interactive system design lab. Draw how requests travel through a 
 
 ## Sign in or explore as a guest
 
-[Open the account site](https://rushlab.friendlybroom128.chatgpt.site/) or choose **Log in** or **Register** on GitHub Pages. Select **Continue with ChatGPT**. The first time you sign in, choose a display name and create your RushLab workspace. Next time, signing in reopens the dashboard. The account menu under **Profile** includes the sync status and **Log out**. RushLab never handles passwords.
+[Open the account site](https://rushlab.friendlybroom128.chatgpt.site/) to register with a username, email and password, or log in to an existing account. Passwords are stored as salted PBKDF2 hashes and are never saved as readable text. Signed-in projects, run history, practice scores and rate overrides sync to the account workspace.
 
-- Signed-in projects, run history, practice scores and rate overrides sync to the account site. Wait for **Synced** before closing or switching devices. If you edit the same account in two tabs, the older copy cannot overwrite newer edits. Export your changes before refreshing a stale tab.
-- **Continue as guest** uses the current browser only. Existing local profiles remain available under **Profile** in guest mode. Anyone with that browser can open them. Guest data is never automatically transferred into an account.
-- **Move a project** by opening the original guest workspace, selecting **Share → JSON**, signing in, then choosing **Projects → Manage or import → Import**. Each origin has separate browser storage, so export on the same site or file where you created the design.
+- **Continue as guest** uses the current browser only. Guest profiles stay local to that browser and are not automatically transferred to an account.
+- **Move a project** by exporting it as JSON from the guest workspace, then importing it after signing in. Each site or local file has separate browser storage.
+- Use a password of at least 12 characters. Account sign-in currently has no email verification or password-reset flow.
 
 ## Take a guided tour
 
@@ -107,10 +107,9 @@ The app can also run on any static host. Upload the contents of dist after a bui
 
 ### Account hosting
 
-GitHub Pages and the standalone file run the guest app. Sign-in opens the dedicated RushLab site. Its Worker runs behind Sites authentication and reads the authenticated user ID supplied by that platform. Never expose this handler on a server that accepts visitor-supplied identity headers. The static site deploy workflow does not update the Worker.
+The account site serves the client and same-origin Worker. The Worker verifies the RushLab session cookie and stores account workspaces in D1. Passwords are salted PBKDF2-HMAC-SHA-256 hashes using 600,000 iterations. The session cookie is HTTP-only, Secure and SameSite=Strict.
 
-Run `npm run build:site` to generate the Worker at `dist/server/index.js` and the D1 migration in `dist/drizzle`. Package `drizzle/` at the root of the deployment archive alongside `.openai/hosting.json` and `dist/server/index.js`. The Sites manifest binds the database as `DB` and omits the static directory. Run `npm run test:accounts` after building with Chromium installed to exercise the client and Worker with simulated identities and a temporary SQLite database.
-
+Run `npm run build:site` to generate the Worker at `dist/server/index.js` and copy the D1 migrations to `dist/drizzle`. Apply both SQL migrations to the account database before deploying the updated Worker. The static GitHub Pages workflow only deploys the guest app; it does not deploy the account Worker.
 ## Technical references
 
 - [Simulation and algorithms](ENGINE.md)
