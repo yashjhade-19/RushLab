@@ -14,12 +14,16 @@ const origin = "https://rushlab.example";
 try {
   const page = await browser.newPage();
   page.setDefaultTimeout(7000);
+  let sessionCookie = "";
   await page.route(origin + "/**", async (route) => {
     const r = route.request();
     const headers = await r.allHeaders();
     const body = r.postData();
+    if (sessionCookie) headers.cookie = sessionCookie;
     if (body) headers["content-length"] = String(Buffer.byteLength(body));
     const response = await worker.fetch(new Request(r.url(), { headers, method: r.method(), body }), { DB });
+    const setCookie = response.headers.get("Set-Cookie");
+    if (setCookie) sessionCookie = setCookie.includes("Max-Age=0") ? "" : setCookie.split(";")[0];
     await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() });
   });
   const click = (name) => page.getByText(name, { exact: true }).first().click();
