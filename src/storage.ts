@@ -9,8 +9,7 @@ export const cloudOrigin = "https://rushlab.friendlybroom128.chatgpt.site";
 export const hosted =
   typeof document !== "undefined" &&
   !!document.querySelector("meta[name=rushlab-cloud]");
-export const signInPath = "/signin-with-chatgpt?returnTo=%2F";
-export const signOutPath = "/signout-with-chatgpt?returnTo=%2F";
+export async function authRequest(action: string, body?: unknown) { return fetch("/api/auth/" + action, { method: action === "me" ? "GET" : "POST", cache: "no-store", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(15000) }); }
 export async function api(method = "GET", body?: unknown) {
   return fetch("/api/workspace", {
     method,
