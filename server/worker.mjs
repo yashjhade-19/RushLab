@@ -38,13 +38,13 @@ async function auth(request, db, action) {
     return user ? reply({name:user.username,email:user.email}) : reply({error:"Not signed in."},401);
   }
   if (request.method !== "POST" || !checkPost(request)) return reply({error:"Invalid request."},403);
-  let body;
-  try { body = await request.json(); } catch { return reply({error:"Invalid request."},400); }
   if (action === "logout") {
     const token = cookie(request,"rushlab_session");
     if (token) await db.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await digest(token)).run();
     return reply({ok:true},200,{"Set-Cookie":"rushlab_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0"});
   }
+  let body;
+  try { body = await request.json(); } catch { return reply({error:"Invalid request."},400); }
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 12 || password.length > 128)
