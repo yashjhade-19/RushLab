@@ -119,6 +119,51 @@
   font-size: 15px;
   display: block;
 }
+.accountForm {
+  display: grid;
+  gap: 17px;
+  margin-top: 4px;
+}
+.accountForm .accountField {
+  display: grid;
+  gap: 8px;
+  color: #dce5f2;
+  font-weight: 600;
+}
+.accountField input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid #39485b;
+  border-radius: 10px;
+  background: #101720;
+  color: #f4f7fc;
+  font: inherit;
+  font-weight: 450;
+  outline: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.accountField input::placeholder {
+  color: #8493a7;
+}
+.accountField input:focus-visible {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px #69f8cd2b;
+}
+.accountForm .primary {
+  min-height: 52px;
+  margin-top: 3px;
+  font-weight: 650;
+}
+.accountForm .primary:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+.accessPanel .accountError {
+  margin: 0;
+  color: #ffb6ae;
+}
 .accessDetail svg {
   flex: none;
 }
